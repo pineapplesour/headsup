@@ -207,7 +207,7 @@ export const VISITS = [
         sec: [30, 90], cope: ["headphones", "stop"] },
       { t: "Slide into the tunnel", easy: "The bed slides into the tube",
         staff: "The table moves slowly into the opening. The staff go to a control room next door but can see and hear you through a window, camera and microphone.",
-        see: "The inside of the tube, close to your face. Some machines have a mirror so you can see out.", hear: "The staff speaking through a speaker.", feel: "Moving slowly backwards. The tube can feel tight or warm.",
+        see: "The inside of the tube, close to your face. Some machines have a mirror so you can see out.", hear: "The staff speaking through a speaker.", feel: "Moving slowly. The tube can feel tight or warm.",
         sec: [30, 60], cope: ["eyes", "support", "count"] },
       { t: "Loud scanning", easy: "Very loud knocking. Stay still",
         staff: "Takes a series of pictures. Each one lasts a few minutes, with short gaps. They tell you through the speaker how long the next one will take.",
@@ -239,8 +239,8 @@ export const VISITS = [
         staff: "Asks you to lie on your back with your knees bent and apart, ankles together. Lying on your side may be possible if that is easier.",
         see: "The ceiling and a lamp.", hear: "The paper crinkling.", feel: "A firm couch. Feeling exposed is normal.",
         sec: [30, 60], cope: ["warn", "light", "breathe"] },
-      { t: "The speculum", easy: "A smooth tube goes in",
-        staff: "Gently puts a smooth, lubricated tube (speculum) into your vagina and opens it so they can see your cervix. You can ask for a smaller size, or to put it in yourself.",
+      { t: "The speculum", easy: "The speculum goes in",
+        staff: "Gently puts a smooth, lubricated instrument (speculum) into your vagina and opens it so they can see your cervix. You can ask for a smaller size, or to put it in yourself.",
         see: "Usually nothing: the sheet covers you.", hear: "A click when it opens.", feel: "Pressure and stretching. It can be uncomfortable. It should not be very painful: say so if it is.",
         sec: [20, 60], cope: ["warn", "count", "breathe", "stop"] },
       { t: "Brush the cervix", easy: "A soft brush, a few seconds",
@@ -421,6 +421,50 @@ export const TITLES_TR = {
 
 // STOP / wait screens repeated in the staff member's language (from the care card).
 export const OVERLAY_TR = {
-  es: { stop: "PARE, por favor. No mueva las manos y espere hasta que la persona pulse el botón.", wait: "Necesito un momento. Espere hasta que esté listo/a." },
-  ko: { stop: "멈춰 주세요. 손을 움직이지 말고, 이분이 아래 버튼을 누를 때까지 기다려 주세요.", wait: "잠시 쉬어야 해요. 준비될 때까지 기다려 주세요." },
+  en: { stop: "Please stop as soon as it is safe. If a needle or band is in place, keep it safe and loosen the band if you can. Then wait until I press the button below.", wait: "I need a short break before the next step. Please wait until I am ready." },
+  es: { stop: "Pare en cuanto sea seguro. Si hay una aguja o un torniquete, manténgalo seguro y afloje el torniquete si puede. Luego espere hasta que pulse el botón.", wait: "Necesito un momento antes del siguiente paso. Espere hasta que esté listo/a." },
+  ko: { stop: "안전해지는 대로 멈춰 주세요. 바늘이나 고무줄이 있으면 안전하게 두고, 가능하면 고무줄을 풀어 주세요. 그다음 제가 아래 버튼을 누를 때까지 기다려 주세요.", wait: "다음 단계 전에 잠깐 쉬어야 해요. 준비될 때까지 기다려 주세요." },
+};
+
+// Patient-facing step text in Spanish and Korean: [easy title, what you feel] per step.
+export const STEP_TR = {
+  blood: {
+    es: [["Comprueban quién eres", "Nada."], ["Siéntate. Súbete la manga", "El brazo apoyado en un cojín firme."], ["Una cinta apretada en el brazo", "Aprieta por encima del codo. La mano puede hormiguear un poco."], ["Te tocan y limpian el brazo", "Un dedo que presiona, luego la piel fría y mojada. La toallita huele fuerte."], ["Un pinchazo rápido", "Un pinchazo de uno o dos segundos, luego presión o un dolor sordo mientras se llenan los tubos."], ["Sale la aguja", "Presión en el punto. Sacar la aguja casi no se nota."], ["Siéntate un minuto. Luego puedes irte", "El punto puede doler un poco. Un pequeño moratón es normal."]],
+    ko: [["누구인지 확인해요", "아무 느낌 없어요."], ["앉아서 소매를 걷어요", "팔이 단단한 받침 위에 놓여요."], ["팔에 꽉 끼는 고무줄", "팔꿈치 위를 꽉 조여요. 손이 조금 저릴 수 있어요."], ["팔을 만지고 닦아요", "손가락으로 누른 다음 차갑고 축축해요. 알코올 냄새가 강해요."], ["바늘이 따끔해요", "1-2초 따끔한 뒤, 관에 피가 차는 동안 눌리거나 뻐근해요."], ["바늘을 빼요", "그 자리를 눌러요. 바늘이 빠질 때는 거의 느낌이 없어요."], ["1분 앉아 있다가 가요", "조금 아플 수 있어요. 작은 멍은 흔해요."]],
+  },
+  vaccine: {
+    es: [["Te preguntan cómo estás", "Nada."], ["Enseña la parte de arriba del brazo", "Aire en el brazo."], ["Quizá una toallita", "Frío y mojado, o nada."], ["Un pinchazo rápido en el brazo", "Un pinchazo rápido, luego presión o escozor mientras entra el líquido. Suele durar unos segundos."], ["Una tirita en el brazo", "Una presión suave."], ["Espera 15 minutos", "El brazo puede doler después, a menudo uno o dos días."]],
+    ko: [["몸 상태를 물어봐요", "아무 느낌 없어요."], ["윗팔을 드러내요", "팔에 바람이 닿아요."], ["솜으로 닦을 수도 있어요", "차갑고 축축하거나, 아무 느낌 없어요."], ["팔에 주사를 맞아요", "따끔한 뒤, 약이 들어가는 동안 눌리거나 쓰려요. 보통 몇 초예요."], ["팔에 반창고", "살짝 눌러요."], ["15분 기다려요", "나중에 팔이 하루 이틀 아플 수 있어요."]],
+  },
+  ecg: {
+    es: [["Quítate la parte de arriba", "Aire fresco en la piel."], ["Túmbate boca arriba", "Una camilla firme."], ["Quizá te limpian la piel", "Toallitas frías. Un roce suave si te afeitan."], ["Diez pegatinas frías", "Parches fríos y pegajosos. Los cables tiran un poco."], ["Quédate quieto y respira", "Nada."], ["Quitan las pegatinas", "Como quitar una tirita. Puede tirar del vello."]],
+    ko: [["윗옷을 벗어요", "피부에 시원한 공기가 닿아요."], ["똑바로 누워요", "단단한 침대예요."], ["피부를 닦을 수도 있어요", "차가운 솜. 털을 밀면 살짝 긁혀요."], ["차가운 스티커 10개", "차갑고 끈적한 패드. 선이 살짝 당겨요."], ["가만히 숨 쉬어요", "아무 느낌 없어요."], ["스티커를 떼요", "반창고 떼는 느낌이에요. 털이 당길 수 있어요."]],
+  },
+  bp: {
+    es: [["Siéntate y descansa", "Nada."], ["Te ponen una banda en el brazo", "Tela ajustada alrededor del brazo."], ["El manguito aprieta fuerte", "Aprieta mucho durante hasta un minuto. Se siente raro, pero se suelta solo."], ["Quizá otra vez", "El mismo apretón."], ["Te dicen las cifras", "El brazo vuelve a quedar libre."]],
+    ko: [["앉아서 쉬어요", "아무 느낌 없어요."], ["팔에 띠를 감아요", "팔에 천이 꼭 맞게 감겨요."], ["띠가 꽉 조여요", "1분쯤까지 아주 꽉 조여요. 이상한 느낌이지만 저절로 풀려요."], ["한 번 더 잴 수도 있어요", "똑같이 조여요."], ["숫자를 알려 줘요", "팔이 다시 편해져요."]],
+  },
+  xray: {
+    es: [["Quítate las cosas de metal", "Una bata fina."], ["Ponte de pie junto a una placa", "La placa suele estar fría y dura. Pueden guiarte las manos."], ["Se ponen detrás de una pantalla", "Nada."], ["Respira hondo. Aguanta", "Nada. Los rayos X no se sienten."], ["Quizá otra foto", "Brazos arriba unos segundos."], ["Puedes vestirte", "Nada."]],
+    ko: [["금속을 빼요", "얇은 가운이에요."], ["판에 바짝 서요", "판이 차갑고 딱딱해요. 손 위치를 잡아 줄 수 있어요."], ["직원이 가림막 뒤로 가요", "아무 느낌 없어요."], ["숨 크게 들이쉬고 참아요", "아무 느낌 없어요. X선은 느껴지지 않아요."], ["한 장 더 찍을 수도 있어요", "몇 초 동안 팔을 들어요."], ["옷을 입어요", "아무 느낌 없어요."]],
+  },
+  dental: {
+    es: [["El sillón se inclina", "El sillón se mueve. Puede parecer que caes un poco."], ["Miran cada diente", "Toques y raspados suaves. Cerca de las encías puede escocer un poco."], ["Dicen números en voz alta", "Un toque suave en cada punto de la encía."], ["Te limpian los dientes", "Vibración, raspado y agua en la boca."], ["Pasta arenosa y un cepillo que gira", "Pasta arenosa y vibración. Puede tener un sabor fuerte."], ["Enjuágate e incorpórate", "El sillón sube."]],
+    ko: [["의자가 뒤로 젖혀져요", "의자가 움직여요. 살짝 떨어지는 느낌일 수 있어요."], ["이를 하나씩 봐요", "가볍게 찌르고 긁어요. 잇몸 근처는 조금 따끔할 수 있어요."], ["숫자를 소리 내 불러요", "잇몸 자리마다 살짝 찔러요."], ["이를 닦아 내요", "진동, 긁힘, 입안에 물이 들어와요."], ["까끌한 치약과 도는 솔", "까끌한 치약과 진동. 맛이 강할 수 있어요."], ["헹구고 일어나요", "의자가 올라가요."]],
+  },
+  mri: {
+    es: [["Preguntas sobre metal", "Nada."], ["Quítate las cosas de metal", "Una bata fina."], ["Túmbate en una camilla estrecha", "Cojines firmes que te sujetan con suavidad."], ["Tapones y un botón para apretar", "Tapones o auriculares. La pera en la mano."], ["La camilla entra en el tubo", "Te mueves despacio. El tubo puede parecer estrecho o cálido."], ["Golpes muy fuertes. Quédate quieto", "La camilla puede vibrar y puedes notar algo de calor. No duele. Lo difícil es estar quieto."], ["Quizá una inyección de contraste", "Un pinchazo al poner el tubito. El contraste puede notarse frío."], ["La camilla sale", "Puedes notar rigidez o mareo tras estar quieto."]],
+    ko: [["금속에 대한 질문", "아무 느낌 없어요."], ["금속을 빼요", "얇은 가운이에요."], ["좁은 침대에 누워요", "단단한 쿠션이 살짝 눌러 고정해요."], ["귀마개와 누르는 공", "귀마개나 헤드폰. 손에 공을 쥐어요."], ["침대가 통 안으로 들어가요", "천천히 움직여요. 통 안이 좁거나 따뜻하게 느껴질 수 있어요."], ["아주 큰 쿵쿵 소리. 가만히", "침대가 떨리고 조금 따뜻할 수 있어요. 아프지 않아요. 가만히 있는 게 어려운 부분이에요."], ["조영제 주사(필요할 때)", "가는 관을 넣을 때 따끔해요. 조영제가 차갑게 느껴질 수 있어요."], ["침대가 밖으로 나와요", "오래 누워 있어서 뻣뻣하거나 어지러울 수 있어요."]],
+  },
+  cervical: {
+    es: [["Hablas con la enfermera", "Nada."], ["Quítate la ropa de cintura para abajo", "Aire fresco, luego la sábana de papel."], ["Túmbate. Rodillas arriba y separadas", "Una camilla firme. Sentirse expuesta es normal."], ["Entra el espéculo", "Presión y estiramiento. Puede ser incómodo. No debería doler mucho: dilo si duele."], ["Un cepillo suave, unos segundos", "Una sensación de roce o pellizco unos segundos. Algunas personas no notan nada."], ["Sale. Vístete", "Alivio. Un poco de sangrado o cólico después es normal."]],
+    ko: [["간호사와 이야기해요", "아무 느낌 없어요."], ["허리 아래 옷을 벗어요", "시원한 공기, 그다음 종이 가림천."], ["누워서 무릎을 세우고 벌려요", "단단한 진료대예요. 드러난 느낌이 드는 건 자연스러워요."], ["질경이 들어가요", "눌리고 늘어나는 느낌. 불편할 수 있어요. 많이 아프면 안 돼요: 아프면 말하세요."], ["부드러운 솔, 몇 초", "몇 초 동안 긁히거나 꼬집히는 느낌. 아무 느낌 없는 사람도 있어요."], ["질경을 빼요. 옷을 입어요", "한결 편해져요. 조금 피가 비치거나 배가 당기는 건 흔해요."]],
+  },
+};
+
+// Room-screen words for the person, in their own language.
+export const ROOM_TR = {
+  en: { name: "English", now: "Now · step", of: "of", feel: "You feel:", next: "Next:", last: "This is the last step.", stop: "STOP", wait: "Wait a moment", pain: "Pain 0-10", yes: "Yes", no: "No", again: "Say again", ready: "I'm ready to go on", painQ: "How much does it hurt?", voice: "en-US" },
+  es: { name: "Español", now: "Ahora · paso", of: "de", feel: "Sientes:", next: "Después:", last: "Este es el último paso.", stop: "PARA", wait: "Un momento", pain: "Dolor 0-10", yes: "Sí", no: "No", again: "Repite", ready: "Estoy listo/a para seguir", painQ: "¿Cuánto duele?", voice: "es-ES" },
+  ko: { name: "한국어", now: "지금 · 단계", of: "/", feel: "느낌:", next: "다음:", last: "마지막 단계예요.", stop: "멈춰", wait: "잠깐만요", pain: "통증 0-10", yes: "예", no: "아니요", again: "다시 말해 주세요", ready: "준비됐어요, 계속해요", painQ: "얼마나 아파요?", voice: "ko-KR" },
 };

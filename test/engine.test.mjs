@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { encodeCard, decodeCard, normCard, cardText, cardPlain, fmtSec, makeCustomVisit, newSession, act, sessionSummary, suggestFromWorries, getVisit } from "../site/engine.mjs";
-import { VISITS, ACC, COPING, TITLES_TR } from "../site/data.mjs";
+import { stepIn, safeDecode, encodeCard, decodeCard, normCard, cardText, cardPlain, fmtSec, makeCustomVisit, newSession, act, sessionSummary, suggestFromWorries, getVisit } from "../site/engine.mjs";
+import { VISITS, ACC, COPING, TITLES_TR, STEP_TR, ROOM_TR, OVERLAY_TR } from "../site/data.mjs";
 
 test("card round-trips through the share code", () => {
   const st = { name: "Min-jun", visit: "blood", acc: ["c_warn", "p_count", "p_lie", "s_noise"], worries: [4, 2], signal: "button", note: "I flap my hands when nervous. Ça va, 괜찮아요.", lang: "ko" };
@@ -87,4 +87,24 @@ test("bidi override characters are stripped from shared text", () => {
 });
 test("new visits are complete", () => {
   for (const id of ["mri", "cervical"]) assert.ok(getVisit(id).steps.length >= 6);
+});
+
+test("every step has Spanish and Korean patient text", () => {
+  for (const v of VISITS) for (const l of ["es", "ko"]) {
+    assert.equal(STEP_TR[v.id][l].length, v.steps.length, v.id + l);
+    for (const [a, b] of STEP_TR[v.id][l]) assert.ok(a && b, v.id + l);
+  }
+  assert.equal(stepIn(getVisit("blood"), 4, "ko").title, "바늘이 따끔해요");
+  assert.equal(stepIn(getVisit("blood"), 4, "en").title, "A quick sharp pinch");
+  assert.equal(stepIn(getVisit("blood"), 4, "en", false).title, "The needle");
+  for (const l of ["en", "es", "ko"]) assert.deepEqual(Object.keys(ROOM_TR[l]), Object.keys(ROOM_TR.en));
+  for (const l of ["en", "es", "ko"]) assert.ok(OVERLAY_TR[l].stop.length > 40);
+});
+test("broken percent escapes in links do not throw", () => {
+  assert.equal(safeDecode("%"), "%"); assert.equal(safeDecode("a%20b"), "a b");
+});
+test("staff can end a visit even while stopped", () => {
+  const v = getVisit("blood"); let s = newSession(v, 0);
+  s = act(s, { type: "next" }, 1000); s = act(s, { type: "stop" }, 2000); s = act(s, { type: "end" }, 60000);
+  assert.ok(s.done && !s.paused); assert.match(sessionSummary(s, v)[0], /ended early by staff at step 2 of 7/);
 });

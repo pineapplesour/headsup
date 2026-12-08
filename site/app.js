@@ -1,6 +1,6 @@
 // HeadsUp UI. Everything runs in the browser. Nothing typed here is sent anywhere.
-import { VISITS, ACC, ACC_GROUPS, COPING, UI_LANG, SIGNALS, PAIN_WORDS, OVERLAY_TR } from "./data.mjs";
-import { fmtSec, getVisit, makeCustomVisit, normCard, encodeCard, decodeCard, cardText, cardPlain, suggestFromWorries, newSession, act, sessionSummary, LIMITS } from "./engine.mjs";
+import { VISITS, ACC, ACC_GROUPS, COPING, UI_LANG, SIGNALS, PAIN_WORDS, OVERLAY_TR, ROOM_TR } from "./data.mjs";
+import { stepIn, safeDecode, fmtSec, getVisit, makeCustomVisit, normCard, encodeCard, decodeCard, cardText, cardPlain, suggestFromWorries, newSession, act, sessionSummary, LIMITS } from "./engine.mjs";
 import qrcode from "./vendor/qrcode.mjs";
 
 // ---------- tiny DOM helper (text only: user text never becomes HTML) ----------
@@ -27,7 +27,7 @@ const store = {
   set(k, v) { try { localStorage.setItem("headsup." + k, JSON.stringify(v)); } catch {} },
   clear() { for (const k of ["card", "custom", "prefs", "worries"]) localStorage.removeItem("headsup." + k); },
 };
-let prefs = Object.assign({ size: "1", easy: false, calm: false, dark: matchMedia("(prefers-color-scheme: dark)").matches, still: false }, store.get("prefs", {}));
+let prefs = Object.assign({ plang: "en", size: "1", easy: false, calm: false, dark: matchMedia("(prefers-color-scheme: dark)").matches, still: false }, store.get("prefs", {}));
 function applyPrefs() {
   const r = document.documentElement;
   r.style.setProperty("--scale", prefs.size);
@@ -42,19 +42,19 @@ const allVisits = () => [...VISITS, ...customs()];
 const dlg = $("#settings");
 $("#btn-settings").addEventListener("click", () => {
   const f = dlg.querySelector("form");
-  f.size.value = prefs.size; for (const k of ["easy", "calm", "dark", "still"]) f[k].checked = !!prefs[k];
+  f.size.value = prefs.size; f.plang.value = prefs.plang || "en"; for (const k of ["easy", "calm", "dark", "still"]) f[k].checked = !!prefs[k];
   dlg.showModal();
 });
 dlg.addEventListener("change", e => {
   const f = dlg.querySelector("form");
-  prefs = { size: f.size.value, easy: f.easy.checked, calm: f.calm.checked, dark: f.dark.checked, still: f.still.checked };
+  prefs = { plang: f.plang.value, size: f.size.value, easy: f.easy.checked, calm: f.calm.checked, dark: f.dark.checked, still: f.still.checked };
   store.set("prefs", prefs); applyPrefs();
-  if (e.target.name === "easy") render();
+  if (e.target.name === "easy" || e.target.name === "plang") render();
 });
 
 // ---------- speech (optional, built into the browser) ----------
 const canSpeak = "speechSynthesis" in window;
-function speak(text) { if (!canSpeak) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = "en-US"; speechSynthesis.speak(u); }
+function speak(text, lang = "en-US") { if (!canSpeak) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; u.lang = lang; speechSynthesis.speak(u); }
 function stepWords(s) { return `${prefs.easy ? s.easy : s.t}. ${s.staff} You will feel: ${s.feel}`; }
 
 // ---------- router ----------
@@ -67,7 +67,7 @@ function render() {
   const [path, ...rest] = location.hash.replace(/^#\/?/, "").split("/");
   const view = routes[path] || home;
   main.replaceChildren();
-  const title = view(...rest.map(decodeURIComponent));
+  const title = view(...rest.map(safeDecode));
   document.title = (title ? title + " - " : "") + "HeadsUp";
   for (const a of document.querySelectorAll("[data-nav]")) a.toggleAttribute("aria-current", false);
   const nav = { "": "home", visit: "home", room: "home", make: "home", card: "card", about: "about" }[path];
@@ -108,6 +108,7 @@ function visit(id) {
   const worries = new Set(store.get("worries", {})[id] || []);
   const saveW = () => { const all = store.get("worries", {}); all[id] = [...worries]; store.set("worries", all); };
   const list = h("ol", { class: "steps" });
+  const pl = prefs.plang || "en", R = ROOM_TR[pl] || ROOM_TR.en;
   v.steps.forEach((s, i) => {
     const li = h("li", { class: "step" + (worries.has(i) ? " worry" : ""), "aria-labelledby": `s${i}` });
     const cb = h("input", { type: "checkbox", checked: worries.has(i) || null, onchange: () => {
@@ -115,9 +116,11 @@ function visit(id) {
       tip.hidden = !worries.size; say(cb.checked ? `Marked step ${i + 1} as worrying.` : `Unmarked step ${i + 1}.`);
     } });
     const cope = s.cope.map(c => COPING[c]).filter(Boolean);
+    const tr = stepIn(v, i, pl, prefs.easy);
     li.append(
       h("div", { class: "no" }, `Step ${i + 1} of ${v.steps.length}`),
-      h("h2", { id: `s${i}` }, prefs.easy ? s.easy : s.t),
+      h("h2", { id: `s${i}`, lang: tr.lang }, tr.title),
+      tr.lang !== "en" ? [h("p", { class: "trfeel", lang: tr.lang }, h("strong", {}, R.feel + " "), tr.feel), h("p", { class: "small muted", lang: "en" }, `English: ${s.t}`)] : null,
       s.staff ? (prefs.easy ? h("details", { class: "more" }, h("summary", {}, "What the staff do"), h("p", { class: "staff" }, s.staff)) : h("p", { class: "staff" }, s.staff)) : null,
       h("div", { class: "sense" },
         s.see ? h("div", {}, h("b", {}, "You see"), s.see) : null,
@@ -127,7 +130,7 @@ function visit(id) {
       cope.length ? h("ul", { class: "cope", "aria-label": "Things that can help" }, cope.map(c => h("li", {}, c.t))) : null,
       h("div", { class: "row noprint" },
         h("label", { class: "chk" }, cb, "This step worries me"),
-        canSpeak ? h("button", { class: "ghost", type: "button", onclick: () => speak(stepWords(s)) }, "🔊 Read aloud") : null));
+        canSpeak ? h("button", { class: "ghost", type: "button", onclick: () => tr.lang === "en" ? speak(stepWords(s)) : speak(`${tr.title}. ${R.feel} ${tr.feel}`, R.voice) }, "🔊 Read aloud") : null));
     list.append(li);
   });
   const tip = h("p", { class: "tip", hidden: !worries.size || null }, "You marked steps that worry you. Your care card can suggest what to ask for at those steps.");
@@ -259,7 +262,7 @@ function show(code) {
   const v = st.visit ? getVisit(st.visit) : null;
   main.append(h("div", { class: "wrap" },
     h("h1", {}, "A care card was shared with you"),
-    h("div", { class: "banner" }, "It lists what helps this person during care. It opened from the link itself and is not stored anywhere."),
+    h("div", { class: "banner" }, "It lists what helps this person during care. It opened from the link itself: HeadsUp does not save it, though like any link it stays in this browser's history."),
     langs, box,
     v ? h("p", { class: "small muted" }, `They prepared for: ${v.title}. `, h("a", { href: `#/visit/${v.id}` }, "See the steps they read")) : null,
     h("div", { class: "row noprint" }, h("button", { class: "btn plain", type: "button", onclick: () => window.print() }, "Print"),
@@ -273,56 +276,65 @@ function room(id) {
   if (!v) return notFound();
   let s = newSession(v, Date.now());
   const staffLang = store.get("card", {}).lang || "en";
+  const pl = prefs.plang || "en", R = ROOM_TR[pl] || ROOM_TR.en;
+  const both = (mine, en) => pl === "en" ? mine : `${mine} · ${en}`; // the person's word + English for staff
   let overlay = null;
   const root = h("div", { class: "room" });
-  main.append(root);
+  const dock = h("div", { class: "dock roomdock", role: "group", "aria-label": "My buttons" });
+  main.append(root, dock);
   const tick = setInterval(() => updateBar(), 1000);
   const onKey = e => {
     if (e.target.closest("input,textarea,select,dialog")) return;
-    if (e.key === "Escape" && !s.paused) { e.preventDefault(); doAct({ type: "stop" }); }
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    if (overlay?.classList.contains("say")) { closeOverlay(); focusStop(); }   // Esc closes an answer screen
+    else if (!s.paused && !s.done) doAct({ type: "stop" });                     // otherwise Esc = STOP
   };
   document.addEventListener("keydown", onKey);
-  const closeOverlay = () => { overlay?.remove(); overlay = null; main.inert = false; document.querySelector(".top").inert = false; };
-  cleanup = () => { clearInterval(tick); document.removeEventListener("keydown", onKey); closeOverlay(); };
+  const outside = () => [...document.body.children].filter(el => el !== overlay && el.id !== "live");
+  const closeOverlay = () => { overlay?.remove(); overlay = null; outside().forEach(el => (el.inert = false)); };
+  const focusStop = () => dock.querySelector(".stopbtn")?.focus();
+  cleanup = () => { clearInterval(tick); document.removeEventListener("keydown", onKey); closeOverlay(); dock.remove(); };
 
   function doAct(a) {
     const prev = s; s = act(s, a, Date.now());
     if (s === prev) return;
     draw();
-    const st = v.steps[s.i];
-    if (a.type === "next" || a.type === "back") { say(s.done ? "All steps done." : `Step ${s.i + 1} of ${s.n}: ${prefs.easy ? st.easy : st.t}. ${st.feel}`); }
+    if (a.type === "next" || a.type === "back") { const t = stepIn(v, s.i, pl, prefs.easy); say(s.done ? "All steps done." : `${R.now} ${s.i + 1} ${R.of} ${s.n}: ${t.title}. ${t.feel}`); }
     if (a.type === "stop") showOverlay("stop");
     if (a.type === "wait") showOverlay("wait");
-    if (a.type === "resume") { closeOverlay(); say("Going on."); root.querySelector(".stopbtn")?.focus(); }
-    if (a.type === "pain") showOverlay("say", `Pain ${a.value} / 10`, PAIN_WORDS[a.value] || "");
-    if (a.type === "say") showOverlay("say", a.text, "");
+    if (a.type === "resume") { closeOverlay(); say("Going on."); focusStop(); }
+    if (a.type === "end") { closeOverlay(); root.querySelector("#done-h")?.focus(); }
+    if (a.type === "pain") showOverlay("say", `${a.value} / 10`, both(R.pain.replace(" 0-10", ""), "Pain") + (PAIN_WORDS[a.value] ? ` · ${PAIN_WORDS[a.value]}` : ""));
+    if (a.type === "say") showOverlay("say", a.big, a.small);
   }
   function showOverlay(kind, big, small) {
     closeOverlay();
     const btn = kind === "say"
-      ? h("button", { class: "btn", type: "button", onclick: () => { closeOverlay(); root.querySelector(".stopbtn")?.focus(); } }, "OK")
-      : h("button", { class: "btn", type: "button", onclick: () => doAct({ type: "resume" }) }, "I'm ready to go on");
+      ? h("button", { class: "btn", type: "button", onclick: () => { closeOverlay(); focusStop(); } }, "OK")
+      : h("button", { class: "btn", type: "button", onclick: () => doAct({ type: "resume" }) }, both(R.ready, "I'm ready to go on"));
+    const msg = kind === "say" ? null : OVERLAY_TR.en[kind];
     overlay = h("div", { class: "overlay " + kind, role: "alertdialog", "aria-modal": "true", "aria-labelledby": "ov-h", "aria-describedby": "ov-p" },
       h("div", {},
         h("h2", { id: "ov-h" }, kind === "stop" ? "STOP" : kind === "wait" ? "One moment, please" : big),
-        h("p", { id: "ov-p" }, kind === "stop" ? "Please pause now and keep your hands still. Wait until I press the button below." :
-          kind === "wait" ? "I need a short break before the next step. Please wait until I am ready." : small),
+        h("p", { id: "ov-p" }, kind === "say" ? small : msg),
         // the same message in the language chosen for staff on the care card
-        kind !== "say" && OVERLAY_TR[staffLang] ? h("p", { class: "ov-tr", lang: staffLang }, OVERLAY_TR[staffLang][kind]) : null,
-        btn));
-    document.body.append(overlay); main.inert = true; document.querySelector(".top").inert = true; btn.focus();
+        kind !== "say" && staffLang !== "en" ? h("p", { class: "ov-tr", lang: staffLang }, OVERLAY_TR[staffLang][kind]) : null,
+        btn,
+        kind === "say" ? null : h("p", {}, h("button", { class: "linkbtn", type: "button", onclick: () => { if (confirm("End this visit now? Use this only if the person cannot respond or the visit cannot go on.")) doAct({ type: "end" }); } }, "Staff: the person can't respond - end the visit"))));
+    document.body.append(overlay); outside().forEach(el => (el.inert = true)); btn.focus();
     if (kind === "stop" && navigator.vibrate) navigator.vibrate(120);
   }
   function painSheet() {
     const d = h("dialog", { "aria-labelledby": "pain-h" });
     const close = () => { d.close(); d.remove(); };
-    d.append(h("div", { class: "sheet" }, h("h2", { id: "pain-h" }, "How much does it hurt?"),
+    d.append(h("div", { class: "sheet" }, h("h2", { id: "pain-h", lang: pl }, R.painQ),
       h("div", { class: "painsheet" },
         Array.from({ length: 11 }, (_, n) => { const b = h("button", { type: "button", "aria-label": `${n}${PAIN_WORDS[n] ? ", " + PAIN_WORDS[n] : ""}`, onclick: () => { close(); doAct({ type: "pain", value: n }); } }, String(n)); b.style.background = `hsl(${120 - n * 12} 70% ${prefs.calm ? 80 : 72}%)`; return b; }),
         h("div", { class: "w", "aria-hidden": "true" }, h("span", {}, "0 No pain"), h("span", {}, "5"), h("span", {}, "10 Worst"))),
       h("button", { class: "btn plain", type: "button", onclick: close }, "Cancel")));
     document.body.append(d); d.showModal();
-    d.addEventListener("cancel", () => d.remove());
+    d.addEventListener("close", () => d.remove());
   }
   function updateBar() {
     const st = v.steps[s.i], bar = root.querySelector(".bar i"), lbl = root.querySelector("#elapsed");
@@ -334,39 +346,43 @@ function room(id) {
   function draw() {
     const st = v.steps[s.i], nx = v.steps[s.i + 1];
     if (s.done) {
-      root.replaceChildren(h("div", { class: "now-card done-card" }, h("div", { style: null }, h("span", { "aria-hidden": "true", class: "logo" }, "🎉")), h("h2", { tabindex: "-1", id: "done-h" }, "All done."),
+      dock.hidden = true;
+      root.replaceChildren(h("div", { class: "now-card done-card" }, h("div", {}, h("span", { "aria-hidden": "true", class: "logo" }, "🎉")), h("h2", { tabindex: "-1", id: "done-h" }, s.ended ? "Visit ended." : "All done."),
         h("ul", {}, sessionSummary(s, v).map(x => h("li", {}, x))),
         h("p", { class: "muted small" }, "This summary stays on this screen only. It disappears when you leave."),
-        h("div", { class: "row" }, h("button", { class: "btn plain", type: "button", onclick: () => doAct({ type: "back" }) }, "‹ Back to last step"), h("a", { class: "btn primary", href: "#/" }, "Finish"))));
+        h("div", { class: "row" }, s.ended ? null : h("button", { class: "btn plain", type: "button", onclick: () => doAct({ type: "back" }) }, "‹ Back to last step"), h("a", { class: "btn primary", href: "#/" }, "Finish"))));
       root.querySelector("#done-h").focus();
       return;
     }
+    dock.hidden = false;
+    const t = stepIn(v, s.i, pl, prefs.easy), tn = nx ? stepIn(v, s.i + 1, pl, prefs.easy) : null;
     root.replaceChildren(
       h("div", { class: "roomhead" }, h("a", { href: `#/visit/${v.id}` }, "‹ Preview"), h("h1", {}, v.title)),
       h("div", { class: "prog", role: "progressbar", "aria-label": "Steps", "aria-valuemin": "1", "aria-valuemax": String(s.n), "aria-valuenow": String(s.i + 1), "aria-valuetext": `Step ${s.i + 1} of ${s.n}` },
         v.steps.map((_, k) => h("i", { class: k < s.i ? "done" : k === s.i ? "now" : "" }))),
       h("section", { class: "now-card", "aria-labelledby": "now-h" },
-        h("div", { class: "lbl" }, `Now · step ${s.i + 1} of ${s.n}`),
-        h("h2", { id: "now-h" }, prefs.easy ? st.easy : st.t),
-        st.feel ? h("p", { class: "feel" }, h("strong", {}, "You feel: "), st.feel) : null,
-        prefs.easy ? null : h("p", { class: "muted" }, st.staff),
+        h("div", { class: "lbl", lang: pl }, `${R.now} ${s.i + 1} ${R.of} ${s.n}`),
+        h("h2", { id: "now-h", lang: t.lang }, t.title),
+        t.feel ? h("p", { class: "feel", lang: t.lang }, h("strong", {}, R.feel + " "), t.feel) : null,
+        // English for the staff member
+        t.lang !== "en" ? h("p", { class: "muted small", lang: "en" }, h("strong", {}, `${st.t}. `), st.staff) : prefs.easy ? null : h("p", { class: "muted" }, st.staff),
         st.sec[1] ? [h("div", { class: "bar", "aria-hidden": "true" }, h("i", {})), h("div", { class: "small muted" }, `Usually ${fmtSec(st.sec)} · `, h("span", { id: "elapsed" }, "0:00"))] : null,
-        h("p", { class: "next-up" }, nx ? [h("strong", {}, "Next: "), prefs.easy ? nx.easy : nx.t] : h("strong", {}, "This is the last step.")),
-        canSpeak ? h("button", { class: "ghost", type: "button", onclick: () => speak(stepWords(st)) }, "🔊 Read aloud") : null),
+        h("p", { class: "next-up", lang: pl }, tn ? [h("strong", {}, R.next + " "), tn.title] : h("strong", {}, R.last)),
+        canSpeak ? h("button", { class: "ghost", type: "button", onclick: () => speak(`${t.title}. ${R.feel} ${t.feel}`, R.voice) }, "🔊 Read aloud") : null),
       h("div", { class: "staffbar" },
         h("button", { class: "btn plain", type: "button", disabled: s.i === 0 || null, onclick: () => doAct({ type: "back" }) }, "‹ Back"),
         h("button", { class: "btn primary", type: "button", onclick: () => doAct({ type: "next" }) }, nx ? "Next step ›" : "Finish ✓")),
       h("section", { class: "me", "aria-labelledby": "me-h" },
-        h("h2", { id: "me-h" }, "My buttons"),
-        h("div", { class: "big" },
-          h("button", { class: "btn stopbtn", type: "button", onclick: () => doAct({ type: "stop" }), "aria-keyshortcuts": "Escape" }, "✋ STOP"),
-          h("button", { class: "btn waitbtn", type: "button", onclick: () => doAct({ type: "wait" }) }, "⏸ Wait a moment")),
+        h("h2", { id: "me-h" }, "Answer without talking"),
         h("div", { class: "says" },
-          h("button", { class: "btn", type: "button", onclick: painSheet }, "Pain 0-10"),
-          h("button", { class: "btn", type: "button", onclick: () => doAct({ type: "say", text: "Yes" }) }, "Yes"),
-          h("button", { class: "btn", type: "button", onclick: () => doAct({ type: "say", text: "No" }) }, "No"),
-          h("button", { class: "btn", type: "button", onclick: () => doAct({ type: "say", text: "Please say that again, slowly" }) }, "Say again")),
-        h("p", { class: "small muted", style: null }, "Staff: STOP and Wait pause the steps until the person presses \"I'm ready\". Esc also means STOP.")));
+          h("button", { class: "btn", type: "button", lang: pl, onclick: painSheet }, R.pain),
+          h("button", { class: "btn", type: "button", lang: pl, onclick: () => doAct({ type: "say", text: "Yes", big: both(R.yes, "Yes"), small: "" }) }, R.yes),
+          h("button", { class: "btn", type: "button", lang: pl, onclick: () => doAct({ type: "say", text: "No", big: both(R.no, "No"), small: "" }) }, R.no),
+          h("button", { class: "btn", type: "button", lang: pl, onclick: () => doAct({ type: "say", text: "Say again", big: R.again, small: pl === "en" ? "Slowly, please." : "Please say that again, slowly." }) }, R.again)),
+        h("p", { class: "small muted" }, "Staff: STOP and Wait pause the steps until the person presses \"I'm ready\". Esc also means STOP.")));
+    if (!dock.firstChild) dock.append(h("div", { class: "row big" },
+      h("button", { class: "btn stopbtn", type: "button", lang: pl, onclick: () => doAct({ type: "stop" }), "aria-keyshortcuts": "Escape" }, "✋ " + R.stop),
+      h("button", { class: "btn waitbtn", type: "button", lang: pl, onclick: () => doAct({ type: "wait" }) }, "⏸ " + R.wait)));
     updateBar();
   }
   draw();
@@ -431,7 +447,7 @@ function about() {
         h("li", {}, "Your card, worries and own visits are saved in this browser only."),
         h("li", {}, "A shared card travels inside the link after the # sign. Browsers do not send that part to any server."),
         h("li", {}, "Works offline after the first visit.")),
-      h("button", { class: "btn plain", type: "button", onclick: () => { if (confirm("Delete your card, marked steps, own visits and display settings from this device?")) { store.clear(); prefs = { size: "1", easy: false, calm: false, dark: false, still: false }; applyPrefs(); toast("Deleted from this device"); } } }, "Delete everything on this device")),
+      h("button", { class: "btn plain", type: "button", onclick: () => { if (confirm("Delete your card, marked steps, own visits and display settings from this device?")) { store.clear(); prefs = { plang: "en", size: "1", easy: false, calm: false, dark: false, still: false }; applyPrefs(); toast("Deleted from this device"); } } }, "Delete everything on this device")),
     h("div", { class: "card" },
       h("h2", {}, "Accessibility"),
       h("ul", {},
@@ -445,7 +461,7 @@ function about() {
         h("li", {}, "Nicolaidis C, et al. Comparison of healthcare experiences in autistic and non-autistic adults. J Gen Intern Med. 2013;28(6):761-769. doi:10.1007/s11606-012-2262-7"),
         h("li", {}, "Nicolaidis C, et al. The development and evaluation of an online healthcare toolkit for autistic adults and their primary care providers. J Gen Intern Med. 2016;31(10):1180-1189. doi:10.1007/s11606-016-3763-6"),
         h("li", {}, "McLenon J, Rogers MAM. The fear of needles: a systematic review and meta-analysis. J Adv Nurs. 2019;75(1):30-42. doi:10.1111/jan.13818"),
-        h("li", {}, "Step content follows public patient information from the NHS (blood tests, ECG, X-rays), the CDC (15-minute wait after vaccination) and the American Heart Association (resting before a blood pressure reading).")),
+        h("li", {}, "Step content follows public patient information from the NHS (blood tests, ECG, X-rays), the CDC (15-minute wait after vaccination), the American Heart Association (resting before a blood pressure reading), RadiologyInfo.org from the American College of Radiology and RSNA (MRI, chest X-ray), the NHS (MRI scan, cervical screening) and the American Dental Association (dental check-ups).")),
       h("p", { class: "small muted" }, "HeadsUp does not give medical advice. Made by a biomedical engineering student at Yonsei University. Open source: ",
         h("a", { href: "https://github.com/pineapplesour/headsup/issues" }, "tell me if a step is wrong or missing"), ".")),
   ));

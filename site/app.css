@@ -242,4 +242,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 .ov-tr { font-size: 1.15rem !important; opacity: .95; border-top: 1px solid currentColor; padding-top: 12px; }
 .roomhead a { display: inline-flex; align-items: center; min-height: 44px; }
 .top, .top a, .top button { overflow-wrap: normal; word-break: normal; }
-@media (max-width: 420px) { .top { flex-wrap: wrap; } .brand { margin-right: auto; } }
+@media (max-width: 360px) { .top { flex-wrap: wrap; } .brand { margin-right: auto; } }
+.trfeel { font-size: 1.08rem; }
+.linkbtn { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; font-size: .95rem; cursor: pointer; min-height: 44px; margin-top: 18px; }
+.roomdock .big { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; max-width: 760px; margin: 0 auto; }
+.roomdock .stopbtn, .roomdock .waitbtn { min-height: 76px; }
+.room { padding-bottom: 40px; }
+@media (max-width: 760px) { .roomdock .big { grid-template-columns: 3fr 2fr; } .roomdock .stopbtn { font-size: 1.35rem; } .roomdock .waitbtn { font-size: .95rem; } }
+.overlay { display: flex; overflow-y: auto; }
+.overlay > div { margin: auto; }

@@ -1,6 +1,6 @@
 // HeadsUp logic: card encoding for share links, card text, custom visits, in-room session.
 // Pure functions, no DOM, so they can be tested in Node.
-import { VISITS, ACC, ACC_GROUPS, UI_LANG, SIGNALS, COPING, TITLES_TR } from "./data.mjs";
+import { VISITS, ACC, ACC_GROUPS, UI_LANG, SIGNALS, COPING, TITLES_TR, STEP_TR } from "./data.mjs";
 
 export const LIMITS = { name: 40, note: 280, customTitle: 60, stepTitle: 60, stepText: 160, steps: 15 };
 const ACC_IDS = ACC.map(a => a.id);
@@ -166,6 +166,8 @@ export function act(s, a, now = 0) {
       add("pain", { value: v }); return s2;
     }
     case "say": add("say", { text: clean(a.text, 40) }); return s2;
+    case "end": // staff end the visit early, e.g. the person cannot respond
+      if (s.done) return s; s2.paused = false; s2.pausedBy = ""; s2.done = true; s2.ended = true; add("end"); return s2;
     default: return s;
   }
 }
@@ -177,9 +179,18 @@ export function sessionSummary(s, visit) {
   const waits = s.log.filter(e => e.type === "wait").length;
   const mins = Math.max(0, Math.round((s.log[s.log.length - 1].at - s.startedAt) / 60000));
   const worst = pains.reduce((m, e) => (e.value > (m?.value ?? -1) ? e : m), null);
-  const lines = [`${visit.title}: ${s.done ? "finished" : `stopped at step ${s.i + 1} of ${s.n}`} after about ${mins} min.`];
+  const lines = [`${visit.title}: ${s.ended ? `ended early by staff at step ${s.i + 1} of ${s.n}` : s.done ? "finished" : `stopped at step ${s.i + 1} of ${s.n}`} after about ${mins} min.`];
   lines.push(stops ? `You asked to stop ${stops} time${stops > 1 ? "s" : ""}.` : "You did not need to stop.");
   if (waits) lines.push(`You asked for a moment ${waits} time${waits > 1 ? "s" : ""}.`);
   if (worst) lines.push(`Highest pain: ${worst.value} out of 10, at "${visit.steps[worst.step].t}".`);
   return lines;
 }
+
+// Step title + feeling in the person's language (falls back to English).
+export function stepIn(v, i, lang, easy = true) {
+  const s = v.steps[i], tr = STEP_TR[v.id]?.[lang]?.[i];
+  return tr ? { title: tr[0], feel: tr[1], lang } : { title: easy ? s.easy : s.t, feel: s.feel, lang: "en" };
+}
+
+// Route parts from the URL hash; a broken %-escape must not crash the page.
+export function safeDecode(x) { try { return decodeURIComponent(x); } catch { return x; } }
