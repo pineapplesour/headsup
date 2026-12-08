@@ -1,0 +1,10 @@
+{
+  "name": "headsup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Know every step of a medical visit before it happens.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs", "serve": "python3 tools/serve.py 8961", "e2e": "python3 e2e/smoke.py http://127.0.0.1:8961 /tmp/headsup-shots" },
+  "devDependencies": { "axe-core": "4.14.1" }
+}

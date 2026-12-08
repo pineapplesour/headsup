@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeadsUp - know every step of a medical visit before it happens</title>
+<meta name="description" content="Step-by-step previews of common medical tests, a care card you can show staff, and STOP and pain buttons for the room. Free, private, works offline.">
+<meta name="theme-color" content="#f2f4f6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/" aria-label="HeadsUp home"><span class="logo" aria-hidden="true">👋</span>HeadsUp</a>
+  <nav aria-label="Main">
+    <a href="#/" data-nav="home">Visits</a>
+    <a href="#/card" data-nav="card">My card</a>
+    <a href="#/about" data-nav="about">About</a>
+  </nav>
+  <button class="ghost" id="btn-settings" aria-haspopup="dialog" aria-controls="settings">Display</button>
+</header>
+<main id="main" tabindex="-1"></main>
+<div id="live" class="sr" aria-live="polite"></div>
+<dialog id="settings" aria-labelledby="set-h">
+  <form method="dialog" class="sheet">
+    <h2 id="set-h">Display</h2>
+    <fieldset>
+      <legend>Text size</legend>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="size" value="1"> <span>A</span></label>
+        <label><input type="radio" name="size" value="1.2"> <span class="s2">A</span></label>
+        <label><input type="radio" name="size" value="1.45"> <span class="s3">A</span></label>
+      </div>
+    </fieldset>
+    <label class="switch"><input type="checkbox" name="easy"> <span><b>Easy read</b><small>Shorter words. Details folded away.</small></span></label>
+    <label class="switch"><input type="checkbox" name="calm"> <span><b>Calm colours</b><small>Soft, low-glare colours. No bright blue or red.</small></span></label>
+    <label class="switch"><input type="checkbox" name="dark"> <span><b>Dark</b><small>Light text on a dark background.</small></span></label>
+    <label class="switch"><input type="checkbox" name="still"> <span><b>No motion</b><small>Turns off all animation.</small></span></label>
+    <button class="btn primary" value="ok">Done</button>
+  </form>
+</dialog>
+<noscript><p class="noscript">HeadsUp needs JavaScript to run. Everything stays on your device.</p></noscript>
+</body>
+</html>
