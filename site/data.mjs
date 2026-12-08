@@ -17,7 +17,7 @@ export const VISITS = [
         see: "A chair with an armrest.", hear: "\"Which arm is best for you?\"", feel: "Your arm resting on a firm pad.",
         sec: [30, 60], cope: ["lie", "choose"] },
       { t: "Band around your arm", easy: "A tight band on your arm",
-        staff: "Ties a stretchy band (tourniquet) around your upper arm so the vein is easier to find. It usually stays on for less than a minute.",
+        staff: "Ties a stretchy band (tourniquet) around your upper arm so the vein is easier to find. Guidelines say it should stay on for less than a minute.",
         see: "A flat rubber or fabric strap.", hear: "A snap when the band is tied.", feel: "A tight squeeze above the elbow. Your hand may tingle a little.",
         sec: [20, 60], cope: ["warn", "fist"] },
       { t: "Find the vein and clean", easy: "They touch and wipe your arm",
@@ -113,7 +113,7 @@ export const VISITS = [
         sec: [20, 40], cope: ["warn", "touch"] },
       { t: "Squeeze", easy: "The cuff squeezes tight",
         staff: "The cuff fills with air, squeezes, then slowly lets go. Stay still and quiet.",
-        see: "Numbers on a screen.", hear: "Pumping, hissing, maybe a beep.", feel: "A very tight squeeze for up to about a minute. It can feel strange, but it lets go by itself.",
+        see: "Numbers on a screen.", hear: "Pumping, hissing, maybe a beep.", feel: "A very tight squeeze, usually for 20-40 seconds, sometimes longer. It can feel strange, but it lets go by itself.",
         sec: [30, 60], cope: ["warn", "still"] },
       { t: "Maybe again", easy: "Maybe one more time",
         staff: "Often takes a second reading about a minute later.",
@@ -447,8 +447,8 @@ export const STEP_TR = {
     ko: [["윗옷을 벗어요", "피부에 시원한 공기가 닿아요."], ["똑바로 누워요", "단단한 침대예요."], ["피부를 닦을 수도 있어요", "차가운 솜. 털을 밀면 살짝 긁혀요."], ["차가운 스티커 10개", "차갑고 끈적한 패드. 선이 살짝 당겨요."], ["가만히 숨 쉬어요", "아무 느낌 없어요."], ["스티커를 떼요", "반창고 떼는 느낌이에요. 털이 당길 수 있어요."]],
   },
   bp: {
-    es: [["Siéntate y descansa", "Nada."], ["Te ponen una banda en el brazo", "Tela ajustada alrededor del brazo."], ["El manguito aprieta fuerte", "Aprieta mucho durante hasta un minuto. Se siente raro, pero se suelta solo."], ["Quizá otra vez", "El mismo apretón."], ["Te dicen las cifras", "El brazo vuelve a quedar libre."]],
-    ko: [["앉아서 쉬어요", "아무 느낌 없어요."], ["팔에 띠를 감아요", "팔에 천이 꼭 맞게 감겨요."], ["띠가 꽉 조여요", "1분쯤까지 아주 꽉 조여요. 이상한 느낌이지만 저절로 풀려요."], ["한 번 더 잴 수도 있어요", "똑같이 조여요."], ["숫자를 알려 줘요", "팔이 다시 편해져요."]],
+    es: [["Siéntate y descansa", "Nada."], ["Te ponen una banda en el brazo", "Tela ajustada alrededor del brazo."], ["El manguito aprieta fuerte", "Aprieta mucho, normalmente 20-40 segundos, a veces más. Se siente raro, pero se suelta solo."], ["Quizá otra vez", "El mismo apretón."], ["Te dicen las cifras", "El brazo vuelve a quedar libre."]],
+    ko: [["앉아서 쉬어요", "아무 느낌 없어요."], ["팔에 띠를 감아요", "팔에 천이 꼭 맞게 감겨요."], ["띠가 꽉 조여요", "보통 20-40초, 가끔 더 길게 아주 꽉 조여요. 이상한 느낌이지만 저절로 풀려요."], ["한 번 더 잴 수도 있어요", "똑같이 조여요."], ["숫자를 알려 줘요", "팔이 다시 편해져요."]],
   },
   xray: {
     es: [["Quítate las cosas de metal", "Una bata fina."], ["Ponte de pie junto a una placa", "La placa suele estar fría y dura. Pueden guiarte las manos."], ["Se ponen detrás de una pantalla", "Nada."], ["Respira hondo. Aguanta", "Nada. Los rayos X no se sienten."], ["Quizá otra foto", "Brazos arriba unos segundos."], ["Puedes vestirte", "Nada."]],

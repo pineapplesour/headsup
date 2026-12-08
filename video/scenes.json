@@ -13,7 +13,7 @@
  },
  {
   "id": "preview",
-  "say": "Here is a blood test. Each step says what the staff do, what you will see, hear and feel, and how long it usually takes. The band around your arm usually stays on for less than a minute."
+  "say": "Here is a blood test. Each step says what the staff do, what you will see, hear and feel, and how long it usually takes. Guidelines say the band around your arm should come off within a minute."
  },
  {
   "id": "worry",
@@ -37,7 +37,7 @@
  },
  {
   "id": "staff",
-  "say": "This is what the nurse sees on their own phone: a clear list of what helps this person. They can switch the language. Nothing is stored on their device."
+  "say": "This is what the nurse sees on their own phone: a clear list of what helps this person. They can switch the language. HeadsUp doesn't save the card anywhere."
  },
  {
   "id": "room",
