@@ -1,5 +1,5 @@
 // HeadsUp UI. Everything runs in the browser. Nothing typed here is sent anywhere.
-import { VISITS, ACC, ACC_GROUPS, COPING, UI_LANG, SIGNALS, PAIN_WORDS } from "./data.mjs";
+import { VISITS, ACC, ACC_GROUPS, COPING, UI_LANG, SIGNALS, PAIN_WORDS, OVERLAY_TR } from "./data.mjs";
 import { fmtSec, getVisit, makeCustomVisit, normCard, encodeCard, decodeCard, cardText, cardPlain, suggestFromWorries, newSession, act, sessionSummary, LIMITS } from "./engine.mjs";
 import qrcode from "./vendor/qrcode.mjs";
 
@@ -148,14 +148,20 @@ function visit(id) {
 // ---------- care card builder ----------
 function card(visitId) {
   let st = normCard(Object.assign({}, store.get("card", {})));
-  if (visitId && VISITS.some(v => v.id === visitId)) { st.visit = visitId; st.worries = store.get("worries", {})[visitId] || []; }
+  // a visit the person wrote travels as its title + worrying step titles (cv)
+  const pickVisit = id => {
+    st.visit = id; st.worries = store.get("worries", {})[id] || []; st.cv = null;
+    const own = customs().find(c => c.id === id);
+    if (own) st.cv = { t: own.title, w: st.worries.map(i => own.steps[i]?.t).filter(Boolean) };
+  };
+  if (visitId && getVisit(visitId, customs())) pickVisit(visitId);
   let lang = st.lang;
   const save = () => { st = normCard(st); store.set("card", st); draw(); };
   const sug = () => new Set(st.visit ? suggestFromWorries(st.visit, st.worries) : []);
 
   const name = h("input", { type: "text", id: "c-name", maxlength: LIMITS.name, value: st.name, autocomplete: "given-name", oninput: e => { st.name = e.target.value; save(); } });
-  const visitSel = h("select", { id: "c-visit", onchange: e => { st.visit = e.target.value; st.worries = store.get("worries", {})[st.visit] || []; save(); drawOpts(); } },
-    h("option", { value: "" }, "No particular visit"), VISITS.map(v => h("option", { value: v.id, selected: st.visit === v.id || null }, v.title)));
+  const visitSel = h("select", { id: "c-visit", onchange: e => { pickVisit(e.target.value); save(); drawOpts(); } },
+    h("option", { value: "" }, "No particular visit"), allVisits().map(v => h("option", { value: v.id, selected: st.visit === v.id || null }, v.title)));
   const signal = h("select", { id: "c-signal", onchange: e => { st.signal = e.target.value; save(); } },
     Object.entries(SIGNALS).map(([k, v]) => h("option", { value: k, selected: st.signal === k || null }, v.en[0].toUpperCase() + v.en.slice(1))));
   const note = h("textarea", { id: "c-note", maxlength: LIMITS.note, oninput: e => { st.note = e.target.value; save(); counter.textContent = `${e.target.value.length}/${LIMITS.note}`; } });
@@ -190,7 +196,7 @@ function card(visitId) {
       empty ? h("p", { class: "muted" }, "Tick at least one thing that helps you, and the share link and QR code will appear here.") :
         h("div", { class: "share" }, qrCanvas(url),
           h("div", {},
-            h("p", {}, "Staff scan this, or you send them the link. The whole card is inside the link itself, after the # sign, so it never reaches any server, including ours."),
+            h("p", {}, "Staff scan this, or you send them the link. The card is inside the link itself, after the # sign, so it is never sent to our server. If you send the link through a chat or email app, that app can see it, so showing the QR code in person is the most private way."),
             h("div", { class: "row" },
               h("button", { class: "btn soft", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch { prompt("Copy this link:", url); } } }, "Copy link"),
               navigator.share ? h("button", { class: "btn soft", type: "button", onclick: () => navigator.share({ title: "My care card", url }).catch(() => {}) }, "Send…") : null,
@@ -266,6 +272,7 @@ function room(id) {
   const v = getVisit(id, customs());
   if (!v) return notFound();
   let s = newSession(v, Date.now());
+  const staffLang = store.get("card", {}).lang || "en";
   let overlay = null;
   const root = h("div", { class: "room" });
   main.append(root);
@@ -300,6 +307,8 @@ function room(id) {
         h("h2", { id: "ov-h" }, kind === "stop" ? "STOP" : kind === "wait" ? "One moment, please" : big),
         h("p", { id: "ov-p" }, kind === "stop" ? "Please pause now and keep your hands still. Wait until I press the button below." :
           kind === "wait" ? "I need a short break before the next step. Please wait until I am ready." : small),
+        // the same message in the language chosen for staff on the care card
+        kind !== "say" && OVERLAY_TR[staffLang] ? h("p", { class: "ov-tr", lang: staffLang }, OVERLAY_TR[staffLang][kind]) : null,
         btn));
     document.body.append(overlay); main.inert = true; document.querySelector(".top").inert = true; btn.focus();
     if (kind === "stop" && navigator.vibrate) navigator.vibrate(120);
@@ -428,7 +437,7 @@ function about() {
       h("ul", {},
         h("li", {}, "Atkinson Hyperlegible font, designed by the Braille Institute for low-vision readers."),
         h("li", {}, "Three text sizes, easy read, calm colours, dark mode and a no-motion switch."),
-        h("li", {}, "Works with a keyboard and screen readers. Checked with axe-core on every page in tests."),
+        h("li", {}, "Works with a keyboard (Esc = STOP in the room). Built with screen-reader labels and announcements, and checked with axe-core on every page in automated tests. Not yet tested by screen-reader users."),
         h("li", {}, "Read aloud uses your device's own voice."))),
     h("div", { class: "card" },
       h("h2", {}, "Sources"),
@@ -437,7 +446,8 @@ function about() {
         h("li", {}, "Nicolaidis C, et al. The development and evaluation of an online healthcare toolkit for autistic adults and their primary care providers. J Gen Intern Med. 2016;31(10):1180-1189. doi:10.1007/s11606-016-3763-6"),
         h("li", {}, "McLenon J, Rogers MAM. The fear of needles: a systematic review and meta-analysis. J Adv Nurs. 2019;75(1):30-42. doi:10.1111/jan.13818"),
         h("li", {}, "Step content follows public patient information from the NHS (blood tests, ECG, X-rays), the CDC (15-minute wait after vaccination) and the American Heart Association (resting before a blood pressure reading).")),
-      h("p", { class: "small muted" }, "HeadsUp does not give medical advice. Made by a biomedical engineering student at Yonsei University. Open source.")),
+      h("p", { class: "small muted" }, "HeadsUp does not give medical advice. Made by a biomedical engineering student at Yonsei University. Open source: ",
+        h("a", { href: "https://github.com/pineapplesour/headsup/issues" }, "tell me if a step is wrong or missing"), ".")),
   ));
   return "About";
 }

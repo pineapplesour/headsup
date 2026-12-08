@@ -239,3 +239,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 }
 .roomhead { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
 .roomhead h1 { font-size: 1.05rem; color: var(--t2); margin: 0; }
+.ov-tr { font-size: 1.15rem !important; opacity: .95; border-top: 1px solid currentColor; padding-top: 12px; }
+.roomhead a { display: inline-flex; align-items: center; min-height: 44px; }
+.top, .top a, .top button { overflow-wrap: normal; word-break: normal; }
+@media (max-width: 420px) { .top { flex-wrap: wrap; } .brand { margin-right: auto; } }

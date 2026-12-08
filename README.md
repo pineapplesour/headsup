@@ -6,15 +6,15 @@ Live: https://headsup-visit.pages.dev
 
 HeadsUp is a free web app for people who find medical visits hard: autistic people, people with a learning disability, people with anxiety or a fear of needles, Deaf people, and the carers and staff who support them.
 
-1. **Preview** - six common visits (blood test, vaccine, ECG, blood pressure, chest X-ray, dental check-up) broken into steps. For each step: what the staff member does, what you will see, hear and feel, and how long it usually lasts. Tick the steps that worry you. Or write your own visit.
+1. **Preview** - eight visits (blood test, vaccine, ECG, blood pressure, chest X-ray, dental check-up, MRI scan, cervical screening) broken into steps. For each step: what the staff member does, what you will see, hear and feel, and how long it usually lasts. Tick the steps that worry you. Or write your own visit.
 2. **Care card** - choose what helps you (23 options such as "tell me before you touch me", "count down 3-2-1", "don't show me the needle"). The card is shown to staff in English, Spanish or Korean, with the steps you are worried about. Share it by QR code or link, or print it.
 3. **In the room** - one step at a time with what comes next and a timer. Big STOP and "wait a moment" buttons pause the steps until the person presses "I'm ready". Pain 0-10, yes, no and "say again" buttons for when talking is hard.
 
 ## Privacy
-No accounts, no analytics, no cookies, no backend. Data stays in `localStorage`. A shared card is encoded inside the URL fragment (`#/show/...`), which browsers never send to a server. A strict Content-Security-Policy blocks all third-party requests. Works offline (service worker).
+No accounts, no analytics, no cookies, no backend. Data stays in `localStorage`. A shared card is encoded inside the URL fragment (`#/show/...`), which browsers never send to the web server. A chat or email app used to send the link can still see it, so showing the QR code in person is the most private option. A strict Content-Security-Policy blocks all third-party requests. Works offline (service worker).
 
 ## Accessibility
-Atkinson Hyperlegible font, three text sizes, easy-read mode, calm colours, dark mode, no-motion switch, read aloud (Web Speech API), full keyboard use (Esc = STOP in the room), screen-reader announcements, 48 px+ touch targets. Every page is scanned with axe-core (WCAG 2.2 AA + best practice) in the end-to-end test, in light, calm, dark and large-text modes, on desktop and phone.
+Atkinson Hyperlegible font, three text sizes, easy-read mode, calm colours, dark mode, no-motion switch, read aloud (Web Speech API), full keyboard use (Esc = STOP in the room), screen-reader announcements, main buttons 52-92 px tall, all other buttons and controls at least 44 px. Every page is scanned with axe-core (WCAG 2.2 AA + best practice) in the end-to-end test, in light, calm, dark and large-text modes, on desktop and phone.
 
 ## Run it
 ```

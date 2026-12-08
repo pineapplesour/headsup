@@ -6,7 +6,8 @@ export const LIMITS = { name: 40, note: 280, customTitle: 60, stepTitle: 60, ste
 const ACC_IDS = ACC.map(a => a.id);
 
 export function clean(s, max) {
-  return String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+  // control characters and bidi overrides (which could reorder what staff read) are removed
+  return String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 }
 
 // ---- durations -------------------------------------------------------------
@@ -56,11 +57,14 @@ export function normCard(st = {}) {
   for (const a of ACC.filter(a => a.pair)) {
     if (acc.includes(a.id) && acc.includes(a.pair)) acc.splice(acc.indexOf(acc.indexOf(a.id) < acc.indexOf(a.pair) ? a.id : a.pair), 1);
   }
-  const visit = VISITS.some(v => v.id === st.visit) ? st.visit : "";
-  const nSteps = visit ? getVisit(visit).steps.length : 0;
+  // a visit the person wrote themselves travels as its title + the titles of the worrying steps
+  const own = /^my-[a-z0-9-]{1,40}$/i.test(st.visit || "") && st.cv && clean(st.cv.t, LIMITS.customTitle);
+  const visit = VISITS.some(v => v.id === st.visit) || own ? st.visit : "";
+  const nSteps = visit && !own ? getVisit(visit).steps.length : 0;
   const worries = [...new Set((st.worries || []).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < nSteps))].sort((a, b) => a - b);
+  const cv = own ? { t: clean(st.cv.t, LIMITS.customTitle), w: (Array.isArray(st.cv.w) ? st.cv.w : []).map(x => clean(x, LIMITS.stepTitle)).filter(Boolean).slice(0, LIMITS.steps) } : null;
   return {
-    name: clean(st.name, LIMITS.name), visit, acc, worries,
+    name: clean(st.name, LIMITS.name), visit, acc, worries, cv,
     signal: SIGNALS[st.signal] ? st.signal : "hand",
     note: clean(st.note, LIMITS.note),
     lang: UI_LANG[st.lang] ? st.lang : "en",
@@ -71,6 +75,7 @@ export function normCard(st = {}) {
 export function encodeCard(st) {
   const c = normCard(st);
   const o = [1, c.name, c.visit, c.acc.map(id => ACC_IDS.indexOf(id).toString(36)).join(""), c.worries.join("."), c.signal, c.note, c.lang];
+  if (c.cv) o.push([c.cv.t, ...c.cv.w]);
   return b64url(new TextEncoder().encode(JSON.stringify(o)));
 }
 export function decodeCard(s) {
@@ -78,7 +83,7 @@ export function decodeCard(s) {
     const o = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(unb64url(String(s))));
     if (!Array.isArray(o) || o[0] !== 1) return null;
     const acc = String(o[3] || "").split("").map(ch => ACC_IDS[parseInt(ch, 36)]).filter(Boolean);
-    return normCard({ name: o[1], visit: o[2], acc, worries: String(o[4] || "").split(".").filter(x => x !== ""), signal: o[5], note: o[6], lang: o[7] });
+    return normCard({ name: o[1], visit: o[2], acc, worries: String(o[4] || "").split(".").filter(x => x !== ""), signal: o[5], note: o[6], lang: o[7], cv: Array.isArray(o[8]) ? { t: o[8][0], w: o[8].slice(1) } : null });
   } catch { return null; }
 }
 function b64url(bytes) {
@@ -96,15 +101,15 @@ if (ACC_IDS.length > 36) throw new Error("too many accommodations for the share 
 // What the staff member reads, in their language.
 export function cardText(st, lang = st.lang) {
   const c = normCard(st), L = UI_LANG[lang] || UI_LANG.en;
-  const v = c.visit ? getVisit(c.visit) : null;
+  const v = c.visit && !c.cv ? getVisit(c.visit) : null;
   const groups = ACC_GROUPS.map(g => ({ id: g.id, title: lang === "en" ? g.t : g[lang], items: ACC.filter(a => a.g === g.id && c.acc.includes(a.id)).map(a => a[lang]) })).filter(g => g.items.length);
   if (c.acc.includes("p_stop")) {
     const i = groups.find(g => g.id === "care").items.findIndex(t => t === ACC.find(a => a.id === "p_stop")[lang]);
     groups.find(g => g.id === "care").items[i] += ` ${L.signal} ${SIGNALS[c.signal][lang]}.`;
   }
   return {
-    title: L.card, name: c.name, visit: v ? trTitle(v, null, lang) : "", wants: L.wants, groups,
-    worriedTitle: L.worried, worried: v ? c.worries.map(i => trTitle(v, i, lang)) : [],
+    title: L.card, name: c.name, visit: c.cv ? c.cv.t : v ? trTitle(v, null, lang) : "", wants: L.wants, groups,
+    worriedTitle: L.worried, worried: c.cv ? c.cv.w : v ? c.worries.map(i => trTitle(v, i, lang)) : [],
     noteTitle: L.note, note: c.note, footer: L.made, lang,
   };
 }

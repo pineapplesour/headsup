@@ -185,6 +185,74 @@ export const VISITS = [
         sec: [60, 180], cope: ["results"] },
     ],
   },
+  {
+    id: "mri", icon: "🧲", title: "MRI scan", easy: "A big tube takes pictures with magnets",
+    where: "Hospital or imaging centre", minutes: [15, 90],
+    steps: [
+      { t: "Safety questions", easy: "Questions about metal",
+        staff: "Goes through a form about metal in your body (implants, pacemaker, piercings, shrapnel) because the magnet is very strong. May ask if you could be pregnant.",
+        see: "A form, often a long one.", hear: "Questions about operations and metal.", feel: "Nothing.",
+        sec: [120, 600], cope: ["write", "time", "support"] },
+      { t: "Change and remove metal", easy: "Take off metal things",
+        staff: "Asks you to remove all metal (jewellery, hair clips, watch, phone, cards) and maybe change into a gown. Lockers are usually provided.",
+        see: "A changing room and a locker.", hear: "Instructions.", feel: "A thin gown.",
+        sec: [120, 300], cope: ["privacy", "gender"] },
+      { t: "Lie on the table", easy: "Lie down on a narrow bed",
+        staff: "Helps you lie on a narrow padded table, often on your back. A frame called a coil may be placed over the part being scanned, such as a cage around your head. Pads keep you still.",
+        see: "A big machine with a round opening.", hear: "A low hum or pumping from the machine all the time.", feel: "Firm cushions pressing gently against you.",
+        sec: [120, 300], cope: ["warn", "touch", "blanket"] },
+      { t: "Ear protection and call button", easy: "Earplugs and a squeeze button",
+        staff: "Gives you earplugs or headphones, sometimes with music. Puts a squeeze ball in your hand: squeeze it and the scan stops and they talk to you.",
+        see: "A small rubber ball on a wire.", hear: "Sound gets quieter with earplugs.", feel: "Earplugs or headphones. The ball in your hand.",
+        sec: [30, 90], cope: ["headphones", "stop"] },
+      { t: "Slide into the tunnel", easy: "The bed slides into the tube",
+        staff: "The table moves slowly into the opening. The staff go to a control room next door but can see and hear you through a window, camera and microphone.",
+        see: "The inside of the tube, close to your face. Some machines have a mirror so you can see out.", hear: "The staff speaking through a speaker.", feel: "Moving slowly backwards. The tube can feel tight or warm.",
+        sec: [30, 60], cope: ["eyes", "support", "count"] },
+      { t: "Loud scanning", easy: "Very loud knocking. Stay still",
+        staff: "Takes a series of pictures. Each one lasts a few minutes, with short gaps. They tell you through the speaker how long the next one will take.",
+        see: "Little changes.", hear: "Very loud knocking, banging, beeping and buzzing. The noise changes from one picture to the next.", feel: "You may feel the table vibrate and get a little warm. It does not hurt. Keeping still is the hard part.",
+        sec: [900, 3600], cope: ["headphones", "still", "breaks", "stop"] },
+      { t: "Maybe a dye injection", easy: "Maybe a shot of dye",
+        staff: "Some scans need a contrast dye, given through a small tube in a vein in your arm or hand. They will tell you before.",
+        see: "A small tube taped to your arm.", hear: "\"We are going to give the dye now.\"", feel: "A sharp pinch when the tube goes in. The dye can feel cold.",
+        sec: [0, 120], cope: ["count", "away", "warn"] },
+      { t: "Slide out", easy: "The bed slides out",
+        staff: "Slides the table out, takes off the coil and helps you sit up slowly.",
+        see: "The room again.", hear: "\"All done, take your time.\"", feel: "You may feel a bit stiff or dizzy after lying still.",
+        sec: [60, 180], cope: ["results"] },
+    ],
+  },
+  {
+    id: "cervical", icon: "🌸", title: "Cervical screening (smear test)", easy: "A nurse takes a few cells from your cervix",
+    where: "GP practice or clinic", minutes: [10, 15],
+    steps: [
+      { t: "Talk first", easy: "You talk with the nurse",
+        staff: "Explains the test and asks a few questions, such as the date of your last period. You can ask for a chaperone, a smaller speculum, or to stop at any time.",
+        see: "A private room with a couch and a curtain.", hear: "Questions about your periods and past tests.", feel: "Nothing.",
+        sec: [120, 300], cope: ["write", "time", "support", "stop"] },
+      { t: "Undress below the waist", easy: "Take off clothes below your waist",
+        staff: "Leaves you behind a curtain to undress from the waist down. A loose skirt can stay on. A paper sheet covers you.",
+        see: "A curtain and a paper sheet.", hear: "The nurse waiting outside the curtain.", feel: "Cool air, then the paper sheet.",
+        sec: [60, 180], cope: ["privacy", "gender"] },
+      { t: "Lie on the couch", easy: "Lie down. Knees up and apart",
+        staff: "Asks you to lie on your back with your knees bent and apart, ankles together. Lying on your side may be possible if that is easier.",
+        see: "The ceiling and a lamp.", hear: "The paper crinkling.", feel: "A firm couch. Feeling exposed is normal.",
+        sec: [30, 60], cope: ["warn", "light", "breathe"] },
+      { t: "The speculum", easy: "A smooth tube goes in",
+        staff: "Gently puts a smooth, lubricated tube (speculum) into your vagina and opens it so they can see your cervix. You can ask for a smaller size, or to put it in yourself.",
+        see: "Usually nothing: the sheet covers you.", hear: "A click when it opens.", feel: "Pressure and stretching. It can be uncomfortable. It should not be very painful: say so if it is.",
+        sec: [20, 60], cope: ["warn", "count", "breathe", "stop"] },
+      { t: "Brush the cervix", easy: "A soft brush, a few seconds",
+        staff: "Sweeps a small soft brush over the cervix to collect cells.",
+        see: "Nothing.", hear: "\"This is the brush now.\"", feel: "A scratchy or pinching feeling for a few seconds. Some people feel nothing.",
+        sec: [5, 15], cope: ["warn", "breathe", "stop"] },
+      { t: "Speculum out and dress", easy: "It comes out. Get dressed",
+        staff: "Takes the speculum out and leaves you to dress behind the curtain. Results come by letter or text, often in a few weeks.",
+        see: "Tissue to wipe the lubricant.", hear: "When and how you will get results.", feel: "Relief. A little spotting or cramping afterwards is common.",
+        sec: [60, 180], cope: ["results"] },
+    ],
+  },
 ];
 
 // Coping ideas, shown on steps. "acc" links to an accommodation on the card.
@@ -216,6 +284,9 @@ export const COPING = {
   explain: { t: "Ask them to explain anything that sounds strange", acc: "c_plain" },
   breaks: { t: "Ask for short breaks", acc: "p_stop" },
   taste: { t: "Ask for a flavour-free paste", acc: "s_smell" },
+  blanket: { t: "Ask for a blanket. Weight and warmth can help", acc: null },
+  eyes: { t: "Keep your eyes closed, or ask for an eye mask", acc: null },
+  breathe: { t: "Slow breathing out helps your muscles relax", acc: null },
 };
 
 // Accommodations for the card. me = the person's own words (English UI),
@@ -314,7 +385,7 @@ export const ACC = [
   { id: "p_support", g: "care", me: "My support person stays with me",
     en: "My support person may stay with me.",
     es: "Mi persona de apoyo puede quedarse conmigo.",
-    ko: "보호자(도우미)가 함께 있어도 돼요." },
+    ko: "보호자(도우미)가 함께 있게 해 주세요." },
   { id: "p_privacy", g: "care", me: "Cover me / staff of my gender if possible",
     en: "Please give me a gown or cover sheet, and a staff member of my preferred gender if possible.",
     es: "Deme una bata o sábana, y si es posible, personal del género que prefiero.",
@@ -322,9 +393,9 @@ export const ACC = [
 ];
 
 export const UI_LANG = {
-  en: { name: "English", card: "Care card", wants: "This person asks you to:", worried: "Steps that worry them most:", visit: "Visit", note: "In their words:", made: "Made with HeadsUp. Nothing here is stored on any server.", signal: "Stop signal:" },
-  es: { name: "Español", card: "Tarjeta de atención", wants: "Esta persona le pide:", worried: "Pasos que más le preocupan:", visit: "Visita", note: "En sus palabras:", made: "Hecho con HeadsUp. Nada se guarda en ningún servidor.", signal: "Señal de parar:" },
-  ko: { name: "한국어", card: "배려 카드", wants: "이분이 부탁하는 것:", worried: "가장 걱정하는 단계:", visit: "방문", note: "본인이 쓴 말:", made: "HeadsUp으로 만들었어요. 어떤 서버에도 저장되지 않아요.", signal: "멈춤 신호:" },
+  en: { name: "English", card: "Care card", wants: "This person asks you to:", worried: "Steps that worry them most:", visit: "Visit", note: "In their own words (not translated):", made: "Made with HeadsUp. This card is not stored on any server.", signal: "Stop signal:" },
+  es: { name: "Español", card: "Tarjeta de atención", wants: "Esta persona le pide:", worried: "Pasos que más le preocupan:", visit: "Visita", note: "En sus propias palabras (sin traducir):", made: "Hecho con HeadsUp. Nada se guarda en ningún servidor.", signal: "Señal de parar:" },
+  ko: { name: "한국어", card: "배려 카드", wants: "이분이 부탁하는 것:", worried: "가장 걱정하는 단계:", visit: "방문", note: "본인이 쓴 말(번역 안 됨):", made: "HeadsUp으로 만들었어요. 어떤 서버에도 저장되지 않아요.", signal: "멈춤 신호:" },
 };
 
 export const SIGNALS = {
@@ -339,9 +410,17 @@ export const PAIN_WORDS = ["No pain", "", "Mild", "", "Uncomfortable", "", "Hurt
 // Visit and step titles for the staff-facing card. [es, ko]
 export const TITLES_TR = {
   blood: { v: ["Análisis de sangre", "채혈 검사"], s: [["Comprobar el nombre", "이름 확인"], ["Sentarse y mostrar el brazo", "앉아서 팔 걷기"], ["Torniquete", "팔에 고무줄 묶기"], ["Buscar la vena y limpiar", "혈관 찾기와 소독"], ["La aguja", "바늘"], ["Retirar la aguja y presionar", "바늘 빼고 누르기"], ["Descansar y salir", "쉬었다 가기"]] },
-  vaccine: { v: ["Vacuna", "예방접종"], s: [["Preguntas de salud", "건강 질문"], ["Mostrar la parte superior del brazo", "윗팔 드러내기"], ["Limpiar la piel", "피부 닦기"], ["La inyección", "주사"], ["Tirita", "반창고"], ["Esperar unos 15 minutos", "15분쯤 기다리기"]] },
+  vaccine: { v: ["Vacuna", "예방접종"], s: [["Preguntas de salud", "건강 질문"], ["Mostrar la parte superior del brazo", "윗팔 드러내기"], ["Limpiar la piel", "피부 닦기"], ["La inyección", "주사"], ["Tirita (curita)", "반창고"], ["Esperar unos 15 minutos", "15분쯤 기다리기"]] },
+  mri: { v: ["Resonancia magnética", "MRI 검사"], s: [["Preguntas de seguridad", "안전 질문"], ["Cambiarse y quitar el metal", "옷 갈아입고 금속 빼기"], ["Acostarse en la camilla", "검사대에 눕기"], ["Protección auditiva y timbre", "귀마개와 호출 버튼"], ["Entrar en el tubo", "통 안으로 들어가기"], ["Exploración con mucho ruido", "시끄러운 촬영"], ["Quizá inyección de contraste", "조영제 주사(필요할 때)"], ["Salir del tubo", "밖으로 나오기"]] },
+  cervical: { v: ["Citología (cribado de cuello uterino)", "자궁경부암 검사"], s: [["Hablar primero", "먼저 이야기하기"], ["Desvestirse de cintura para abajo", "아래 옷 벗기"], ["Acostarse en la camilla", "진료대에 눕기"], ["El espéculo", "질경 넣기"], ["Cepillar el cuello uterino", "자궁경부 솔질"], ["Retirar el espéculo y vestirse", "질경 빼고 옷 입기"]] },
   ecg: { v: ["Electrocardiograma (ECG)", "심전도 검사"], s: [["Quitarse la parte de arriba o bata", "상의 벗기 또는 가운"], ["Acostarse", "눕기"], ["Preparar la piel", "피부 준비"], ["Diez electrodos", "전극 스티커 10개"], ["Quedarse quieto", "가만히 있기"], ["Quitar los electrodos", "스티커 떼기"]] },
   bp: { v: ["Toma de presión arterial", "혈압 측정"], s: [["Sentarse en calma", "조용히 앉아 있기"], ["Poner el manguito", "커프 감기"], ["Presión del manguito", "커프 조이기"], ["Quizá otra vez", "한 번 더 잴 수 있음"], ["Sus cifras", "혈압 수치"]] },
   xray: { v: ["Radiografía de tórax", "흉부 X선"], s: [["Quitar el metal, ponerse la bata", "금속 빼고 가운 입기"], ["De pie frente a la placa", "판 앞에 서기"], ["El personal sale", "직원이 가림막 뒤로"], ["Inspirar y aguantar", "숨 들이쉬고 참기"], ["Quizá una vista lateral", "옆모습 한 장 더"], ["Terminado", "끝"]] },
   dental: { v: ["Revisión dental", "치과 검진"], s: [["El sillón se reclina", "의자가 뒤로 젖혀짐"], ["Mirar y explorar", "치아 살펴보기"], ["Dicen números en voz alta", "숫자 불러 주기"], ["Limpieza", "스케일링"], ["Pulido", "광택 내기"], ["Enjuagar e incorporarse", "헹구고 일어나기"]] },
+};
+
+// STOP / wait screens repeated in the staff member's language (from the care card).
+export const OVERLAY_TR = {
+  es: { stop: "PARE, por favor. No mueva las manos y espere hasta que la persona pulse el botón.", wait: "Necesito un momento. Espere hasta que esté listo/a." },
+  ko: { stop: "멈춰 주세요. 손을 움직이지 말고, 이분이 아래 버튼을 누를 때까지 기다려 주세요.", wait: "잠시 쉬어야 해요. 준비될 때까지 기다려 주세요." },
 };

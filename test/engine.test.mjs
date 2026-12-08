@@ -74,3 +74,17 @@ test("room session: stop freezes the steps until the person resumes", () => {
   const sum = sessionSummary(s, v);
   assert.match(sum[0], /finished/); assert.match(sum[1], /stop 1 time\./); assert.match(sum.join(" "), /Highest pain: 6 out of 10, at "Show your upper arm"/);
 });
+
+test("a visit the person wrote travels inside the card", () => {
+  const st = { visit: "my-allergy-ab12", cv: { t: "Allergy skin test", w: ["Tiny scratches", ""] }, acc: ["c_warn"] };
+  const back = decodeCard(encodeCard(st));
+  assert.deepEqual(back.cv, { t: "Allergy skin test", w: ["Tiny scratches"] });
+  const t = cardText(back, "ko"); assert.equal(t.visit, "Allergy skin test"); assert.deepEqual(t.worried, ["Tiny scratches"]);
+  assert.equal(normCard({ visit: "my-x" }).visit, "", "custom id without its data is dropped");
+});
+test("bidi override characters are stripped from shared text", () => {
+  assert.equal(decodeCard(encodeCard({ name: "Sam\u202Eevil", note: "a\u2066b" })).name, "Samevil");
+});
+test("new visits are complete", () => {
+  for (const id of ["mri", "cervical"]) assert.ok(getVisit(id).steps.length >= 6);
+});

@@ -41,7 +41,7 @@ with sync_playwright() as p:
 
         # home
         pg.goto(BASE); pg.wait_for_selector(".visit")
-        check(pg.locator(".visit").count() == 7, f"{name}: 6 visits + make-your-own")
+        check(pg.locator(".visit").count() == 9, f"{name}: 8 visits + make-your-own")
         axe(pg, f"{name} home"); shot(pg, f"{name}-1-home")
 
         # preview + worries
@@ -125,8 +125,15 @@ with sync_playwright() as p:
         axe(pg, f"{name} make")
         pg.click("text=Save visit"); pg.wait_for_selector(".step")
         check(pg.locator(".step").count() == 3 and "about 15 min" in pg.text_content(".steps"), f"{name}: custom visit saved")
+        pg.locator(".step:nth-child(2) .chk").click(); pg.click("text=Make my card"); pg.wait_for_selector(".carecard")
+        t3 = pg.text_content(".carecard")
+        check("Allergy skin test" in t3 and "Tiny scratches with drops" in t3, f"{name}: own visit and its worrying step on the card")
+        pg.click(".langs button:has-text('한국어')")
+        pg.goto(BASE + "#/room/mri"); pg.wait_for_selector(".now-card"); pg.click(".stopbtn"); pg.wait_for_selector(".overlay.stop")
+        check("멈춰 주세요" in pg.text_content(".overlay"), f"{name}: STOP also shown in the staff language")
+        pg.click("text=I'm ready to go on")
         pg.goto(BASE); pg.wait_for_selector(".visit")
-        check(pg.locator(".visit").count() == 8, f"{name}: custom visit on home")
+        check(pg.locator(".visit").count() == 10, f"{name}: custom visit on home")
 
         # display settings
         pg.click("#btn-settings"); pg.check("input[name=easy]"); pg.check("input[name=calm]"); pg.click("label:has(input[name=size][value='1.45'])")

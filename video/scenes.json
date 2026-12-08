@@ -1,0 +1,74 @@
+[
+ {
+  "id": "title",
+  "say": "HeadsUp helps people who find medical visits hard. You can see every step before it happens, tell staff what helps you, and say stop."
+ },
+ {
+  "id": "why",
+  "say": "This is a real gap. In a survey of 437 adults, autistic adults reported more unmet health care needs and worse communication with their doctors. And fear of needles is common: 20 to 50 percent of teenagers, and 20 to 30 percent of young adults."
+ },
+ {
+  "id": "home",
+  "say": "HeadsUp covers eight visits, from a blood test and a vaccine to an MRI scan and cervical screening. For anything else, you can write your own steps."
+ },
+ {
+  "id": "preview",
+  "say": "Here is a blood test. Each step says what the staff do, what you will see, hear and feel, and how long it usually takes. The band around your arm usually stays on for less than a minute."
+ },
+ {
+  "id": "worry",
+  "say": "The needle step is honest: a sharp pinch for a second or two, then pressure while the tubes fill. It also lists things that help, like a countdown, looking away, or lying down. I tick it as a step that worries me."
+ },
+ {
+  "id": "easy",
+  "say": "Under Display, easy read gives shorter step names. There are also calm colours, bigger text, dark mode and a no-motion switch. The font is Atkinson Hyperlegible, made for low-vision readers."
+ },
+ {
+  "id": "card",
+  "say": "Next, the care card. Because I ticked the needle step, HeadsUp suggests things to ask for. I choose a countdown, no needle in sight, and a stop signal. Every line is my choice."
+ },
+ {
+  "id": "lang",
+  "say": "Staff can read the card in English, Spanish or Korean, including the steps I'm worried about."
+ },
+ {
+  "id": "share",
+  "say": "To share it, staff scan the QR code. The whole card is inside the link, after the hash sign, so it is never sent to our server. Showing the code in person is the most private way."
+ },
+ {
+  "id": "staff",
+  "say": "This is what the nurse sees on their own phone: a clear list of what helps this person. They can switch the language. Nothing is stored on their device."
+ },
+ {
+  "id": "room",
+  "say": "In the room, the screen shows one step at a time, what it feels like, a timer, and what comes next. The staff member presses next step."
+ },
+ {
+  "id": "stop",
+  "say": "If it gets too much, I press STOP. The screen tells the staff to pause, and the steps are locked until I say I'm ready."
+ },
+ {
+  "id": "pain",
+  "say": "When talking is hard, I can answer with buttons. Pain six out of ten shows up big enough to read across the room. So does say that again, slowly."
+ },
+ {
+  "id": "done",
+  "say": "At the end there's a short summary: how often I stopped and where it hurt most. It stays on this screen and is not saved."
+ },
+ {
+  "id": "make",
+  "say": "For a visit that isn't listed, a person, carer or nurse can write the steps. Here, an allergy skin test."
+ },
+ {
+  "id": "a11y",
+  "say": "There are no accounts, no tracking and no server storage, and it works offline. Every page is checked with axe-core against WCAG 2.2 AA on desktop and phone, in every display mode."
+ },
+ {
+  "id": "limits",
+  "say": "HeadsUp is not medical advice, and clinics differ. It hasn't been tested with patients or staff yet. That's the next step."
+ },
+ {
+  "id": "close",
+  "say": "HeadsUp. Know every step, say what helps, and say stop."
+ }
+]
