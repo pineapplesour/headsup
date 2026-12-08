@@ -20,6 +20,18 @@ export function fmtSec([a, b]) {
   return `${f(a)} to ${f(b)}`;
 }
 
+// Same, in Spanish or Korean for the person's room screen.
+export function fmtSecIn([a, b], lang = "en") {
+  if (lang === "en") return fmtSec([a, b]);
+  const U = lang === "ko" ? { s: "초", m: "분", few: "몇 초", about: x => `약 ${x}`, to: (x, y) => `${x}~${y}`, sep: "" } : { s: " s", m: " min", few: "unos segundos", about: x => `unos ${x}`, to: (x, y) => `de ${x} a ${y}`, sep: "" };
+  const f = s => s < 60 ? `${s}${U.s}` : `${Math.round(s / 60)}${U.m}`;
+  if (a === 0 && b <= 30) return U.few;
+  if (a === b) return U.about(f(a));
+  if (a < 60 && b < 60) return lang === "ko" ? `${a}~${b}초` : `${a}-${b} s`;
+  if (a >= 60 && b >= 60) return lang === "ko" ? `${Math.round(a / 60)}~${Math.round(b / 60)}분` : `${Math.round(a / 60)}-${Math.round(b / 60)} min`;
+  return U.to(f(a), f(b));
+}
+
 // ---- visits ------------------------------------------------------------------
 export function getVisit(id, customs = []) {
   return VISITS.find(v => v.id === id) || customs.find(v => v.id === id) || null;

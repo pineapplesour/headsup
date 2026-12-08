@@ -1,6 +1,6 @@
 // HeadsUp UI. Everything runs in the browser. Nothing typed here is sent anywhere.
 import { VISITS, ACC, ACC_GROUPS, COPING, UI_LANG, SIGNALS, PAIN_WORDS, OVERLAY_TR, ROOM_TR } from "./data.mjs";
-import { stepIn, safeDecode, fmtSec, getVisit, makeCustomVisit, normCard, encodeCard, decodeCard, cardText, cardPlain, suggestFromWorries, newSession, act, sessionSummary, LIMITS } from "./engine.mjs";
+import { trTitle, stepIn, safeDecode, fmtSecIn, fmtSec, getVisit, makeCustomVisit, normCard, encodeCard, decodeCard, cardText, cardPlain, suggestFromWorries, newSession, act, sessionSummary, LIMITS } from "./engine.mjs";
 import qrcode from "./vendor/qrcode.mjs";
 
 // ---------- tiny DOM helper (text only: user text never becomes HTML) ----------
@@ -17,6 +17,8 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 const $ = s => document.querySelector(s);
+// append that skips null/false, like h() does (a bare null would show up as the text "null")
+function put(el, ...kids) { for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c))); }
 const main = $("#main");
 function say(msg) { const l = $("#live"); l.textContent = ""; setTimeout(() => (l.textContent = msg), 30); }
 function toast(msg) { const t = h("div", { class: "toast", role: "status" }, msg); document.body.append(t); setTimeout(() => t.remove(), 2600); }
@@ -78,7 +80,7 @@ render();
 
 // ---------- home ----------
 function home() {
-  main.append(
+  put(main,
     h("section", { class: "hero" },
       h("div", { class: "eyebrow" }, "For anyone who finds medical visits hard"),
       h("h1", {}, "Know every step before it happens."),
@@ -117,7 +119,7 @@ function visit(id) {
     } });
     const cope = s.cope.map(c => COPING[c]).filter(Boolean);
     const tr = stepIn(v, i, pl, prefs.easy);
-    li.append(
+    put(li, 
       h("div", { class: "no" }, `Step ${i + 1} of ${v.steps.length}`),
       h("h2", { id: `s${i}`, lang: tr.lang }, tr.title),
       tr.lang !== "en" ? [h("p", { class: "trfeel", lang: tr.lang }, h("strong", {}, R.feel + " "), tr.feel), h("p", { class: "small muted", lang: "en" }, `English: ${s.t}`)] : null,
@@ -134,15 +136,16 @@ function visit(id) {
     list.append(li);
   });
   const tip = h("p", { class: "tip", hidden: !worries.size || null }, "You marked steps that worry you. Your care card can suggest what to ask for at those steps.");
-  main.append(h("div", { class: "wrap" },
+  put(main, h("div", { class: "wrap" },
     h("a", { href: "#/" }, "‹ All visits"),
     h("div", { class: "vhead" }, h("span", { class: "ic", "aria-hidden": "true" }, v.icon),
       h("div", {}, h("h1", {}, v.title), h("p", { class: "muted", style: null }, [v.where, v.minutes ? `usually ${v.minutes[0]}-${v.minutes[1]} minutes in total` : `${v.steps.length} steps`].filter(Boolean).join(" · ")))),
     h("p", { class: "muted" }, "Read it now, then again just before you go. Tick any step that worries you."),
+    h("p", { class: "small" }, h("a", { href: `#/room/${v.id}` }, "Already in the room? Go straight to the step-by-step screen ›")),
     list, tip,
     v.custom ? h("div", { class: "row noprint" }, h("a", { class: "btn plain", href: `#/make/${v.id}` }, "Edit these steps"),
       h("button", { class: "btn plain", type: "button", onclick: () => { if (confirm(`Delete "${v.title}" from this device?`)) { store.set("custom", customs().filter(c => c.id !== v.id)); location.hash = "#/"; } } }, "Delete")) : null),
-    h("div", { class: "dock" }, h("div", { class: "row" },
+    h("div", { class: "wrap actions" }, h("div", { class: "row" },
       h("a", { class: "btn soft", href: `#/card/${v.id}` }, "Make my card"),
       h("a", { class: "btn primary", href: `#/room/${v.id}` }, "Use in the room"))));
   return v.title;
@@ -207,7 +210,7 @@ function card(visitId) {
   }
   draw();
 
-  main.append(
+  put(main,
     h("h1", {}, "My care card"),
     h("p", { class: "muted" }, "A short card that tells staff what helps you. You choose every line. It is saved only on this device."),
     h("div", { class: "cols" },
@@ -228,7 +231,7 @@ function renderCard(st, lang) {
   const empty = !t.groups.length && !t.note && !t.worried.length;
   return h("article", { class: "carecard", lang, "aria-label": t.title },
     h("div", { class: "ch" }, h("h2", {}, t.title), h("span", { class: "muted" }, [t.name, t.visit].filter(Boolean).join(" · "))),
-    empty ? h("p", { class: "muted" }, "Your card is empty for now.") : null,
+    empty ? h("p", { class: "muted" }, (UI_LANG[lang] || UI_LANG.en).empty) : null,
     t.groups.length ? h("p", {}, h("strong", {}, t.wants)) : null,
     t.groups.map(g => [h("h3", {}, g.title), h("ul", {}, g.items.map(x => h("li", {}, x)))]),
     t.worried.length ? [h("h3", {}, t.worriedTitle), h("ul", {}, t.worried.map(x => h("li", {}, x)))] : null,
@@ -248,7 +251,7 @@ function qrCanvas(text) {
 function show(code) {
   const st = decodeCard(code || "");
   if (!st) {
-    main.append(h("div", { class: "wrap" }, h("h1", {}, "This card link is broken"), h("p", {}, "Part of the link may be missing. Ask the person to share it again, or to show you their screen."), h("a", { class: "btn primary", href: "#/" }, "Open HeadsUp")));
+    put(main, h("div", { class: "wrap" }, h("h1", {}, "This card link is broken"), h("p", {}, "Part of the link may be missing. Ask the person to share it again, or to show you their screen."), h("a", { class: "btn primary", href: "#/" }, "Open HeadsUp")));
     return "Card";
   }
   let lang = st.lang;
@@ -257,14 +260,14 @@ function show(code) {
   const draw = () => {
     langs.replaceChildren(...Object.entries(UI_LANG).map(([k, L]) => h("button", { type: "button", lang: k, "aria-pressed": String(k === lang), onclick: () => { lang = k; draw(); } }, L.name)));
     box.replaceChildren(renderCard(st, lang));
+    if (v) box.append(h("p", { class: "small muted", lang }, `${UI_LANG[lang].prepared} ${trTitle(v, null, lang)}. `, h("a", { href: `#/visit/${v.id}` }, UI_LANG[lang].seeSteps)));
   };
+  const v = st.visit && !st.cv ? getVisit(st.visit) : null;
   draw();
-  const v = st.visit ? getVisit(st.visit) : null;
-  main.append(h("div", { class: "wrap" },
+  put(main, h("div", { class: "wrap" },
     h("h1", {}, "A care card was shared with you"),
     h("div", { class: "banner" }, "It lists what helps this person during care. It opened from the link itself: HeadsUp does not save it, though like any link it stays in this browser's history."),
     langs, box,
-    v ? h("p", { class: "small muted" }, `They prepared for: ${v.title}. `, h("a", { href: `#/visit/${v.id}` }, "See the steps they read")) : null,
     h("div", { class: "row noprint" }, h("button", { class: "btn plain", type: "button", onclick: () => window.print() }, "Print"),
       h("button", { class: "btn soft", type: "button", onclick: async () => { try { await navigator.clipboard.writeText(cardPlain(st, lang)); toast("Copied as text"); } catch {} } }, "Copy as text"))));
   return "Care card";
@@ -331,8 +334,8 @@ function room(id) {
     d.append(h("div", { class: "sheet" }, h("h2", { id: "pain-h", lang: pl }, R.painQ),
       h("div", { class: "painsheet" },
         Array.from({ length: 11 }, (_, n) => { const b = h("button", { type: "button", "aria-label": `${n}${PAIN_WORDS[n] ? ", " + PAIN_WORDS[n] : ""}`, onclick: () => { close(); doAct({ type: "pain", value: n }); } }, String(n)); b.style.background = `hsl(${120 - n * 12} 70% ${prefs.calm ? 80 : 72}%)`; return b; }),
-        h("div", { class: "w", "aria-hidden": "true" }, h("span", {}, "0 No pain"), h("span", {}, "5"), h("span", {}, "10 Worst"))),
-      h("button", { class: "btn plain", type: "button", onclick: close }, "Cancel")));
+        h("div", { class: "w", "aria-hidden": "true", lang: pl }, h("span", {}, `0 ${R.none}`), h("span", {}, "5"), h("span", {}, `10 ${R.worst}`))),
+      h("button", { class: "btn plain", type: "button", lang: pl, onclick: close }, R.cancel)));
     document.body.append(d); d.showModal();
     d.addEventListener("close", () => d.remove());
   }
@@ -341,13 +344,13 @@ function room(id) {
     if (!bar || !st.sec[1] || s.done) return;
     const el = Math.floor((Date.now() - s.stepAt) / 1000);
     bar.style.width = Math.min(100, (el / st.sec[1]) * 100) + "%";
-    lbl.textContent = el > st.sec[1] ? `${fmtClock(el)} - taking longer than usual, that is OK` : fmtClock(el);
+    lbl.textContent = el > st.sec[1] ? `${fmtClock(el)} - ${R.longer}` : fmtClock(el);
   }
   function draw() {
     const st = v.steps[s.i], nx = v.steps[s.i + 1];
     if (s.done) {
       dock.hidden = true;
-      root.replaceChildren(h("div", { class: "now-card done-card" }, h("div", {}, h("span", { "aria-hidden": "true", class: "logo" }, "🎉")), h("h2", { tabindex: "-1", id: "done-h" }, s.ended ? "Visit ended." : "All done."),
+      root.replaceChildren(h("div", { class: "now-card done-card" }, h("div", {}, h("span", { "aria-hidden": "true", class: "logo" }, "🎉")), h("h2", { tabindex: "-1", id: "done-h" }, s.ended ? "Visit ended." : both(R.done, "All done.")),
         h("ul", {}, sessionSummary(s, v).map(x => h("li", {}, x))),
         h("p", { class: "muted small" }, "This summary stays on this screen only. It disappears when you leave."),
         h("div", { class: "row" }, s.ended ? null : h("button", { class: "btn plain", type: "button", onclick: () => doAct({ type: "back" }) }, "‹ Back to last step"), h("a", { class: "btn primary", href: "#/" }, "Finish"))));
@@ -357,7 +360,7 @@ function room(id) {
     dock.hidden = false;
     const t = stepIn(v, s.i, pl, prefs.easy), tn = nx ? stepIn(v, s.i + 1, pl, prefs.easy) : null;
     root.replaceChildren(
-      h("div", { class: "roomhead" }, h("a", { href: `#/visit/${v.id}` }, "‹ Preview"), h("h1", {}, v.title)),
+      h("div", { class: "roomhead" }, h("a", { href: `#/visit/${v.id}`, lang: pl }, R.preview), h("h1", {}, v.title)),
       h("div", { class: "prog", role: "progressbar", "aria-label": "Steps", "aria-valuemin": "1", "aria-valuemax": String(s.n), "aria-valuenow": String(s.i + 1), "aria-valuetext": `Step ${s.i + 1} of ${s.n}` },
         v.steps.map((_, k) => h("i", { class: k < s.i ? "done" : k === s.i ? "now" : "" }))),
       h("section", { class: "now-card", "aria-labelledby": "now-h" },
@@ -366,14 +369,14 @@ function room(id) {
         t.feel ? h("p", { class: "feel", lang: t.lang }, h("strong", {}, R.feel + " "), t.feel) : null,
         // English for the staff member
         t.lang !== "en" ? h("p", { class: "muted small", lang: "en" }, h("strong", {}, `${st.t}. `), st.staff) : prefs.easy ? null : h("p", { class: "muted" }, st.staff),
-        st.sec[1] ? [h("div", { class: "bar", "aria-hidden": "true" }, h("i", {})), h("div", { class: "small muted" }, `Usually ${fmtSec(st.sec)} · `, h("span", { id: "elapsed" }, "0:00"))] : null,
+        st.sec[1] ? [h("div", { class: "bar", "aria-hidden": "true" }, h("i", {})), h("div", { class: "small muted", lang: pl }, `${R.usually} ${fmtSecIn(st.sec, pl)} · `, h("span", { id: "elapsed" }, "0:00"))] : null,
         h("p", { class: "next-up", lang: pl }, tn ? [h("strong", {}, R.next + " "), tn.title] : h("strong", {}, R.last)),
-        canSpeak ? h("button", { class: "ghost", type: "button", onclick: () => speak(`${t.title}. ${R.feel} ${t.feel}`, R.voice) }, "🔊 Read aloud") : null),
+        canSpeak ? h("button", { class: "ghost", type: "button", lang: pl, onclick: () => speak(`${t.title}. ${R.feel} ${t.feel}`, R.voice) }, R.read) : null),
       h("div", { class: "staffbar" },
-        h("button", { class: "btn plain", type: "button", disabled: s.i === 0 || null, onclick: () => doAct({ type: "back" }) }, "‹ Back"),
-        h("button", { class: "btn primary", type: "button", onclick: () => doAct({ type: "next" }) }, nx ? "Next step ›" : "Finish ✓")),
+        h("button", { class: "btn plain", type: "button", lang: pl, disabled: s.i === 0 || null, onclick: () => doAct({ type: "back" }) }, both(R.back, "Back")),
+        h("button", { class: "btn primary", type: "button", lang: pl, onclick: () => doAct({ type: "next" }) }, nx ? both(R.nextBtn, "Next") : both(R.finish, "Finish"))),
       h("section", { class: "me", "aria-labelledby": "me-h" },
-        h("h2", { id: "me-h" }, "Answer without talking"),
+        h("h2", { id: "me-h", lang: pl }, R.answer),
         h("div", { class: "says" },
           h("button", { class: "btn", type: "button", lang: pl, onclick: painSheet }, R.pain),
           h("button", { class: "btn", type: "button", lang: pl, onclick: () => doAct({ type: "say", text: "Yes", big: both(R.yes, "Yes"), small: "" }) }, R.yes),
@@ -410,7 +413,7 @@ function make(editId) {
   }
   function renumber() { [...rows.children].forEach((r, i) => (r.querySelector("legend").textContent = `Step ${i + 1}`)); }
   (old?.steps.length ? old.steps : [{}, {}, {}]).forEach(addRow);
-  main.append(h("div", { class: "wrap" },
+  put(main, h("div", { class: "wrap" },
     h("a", { href: "#/" }, "‹ All visits"),
     h("h1", {}, old ? "Edit your visit" : "Write your own visit"),
     h("p", { class: "muted" }, "For a visit that is not on the list. Ask the clinic what will happen, or write it with a carer. It is saved only on this device."),
@@ -431,7 +434,7 @@ function make(editId) {
 
 // ---------- about ----------
 function about() {
-  main.append(h("div", { class: "wrap" },
+  put(main, h("div", { class: "wrap" },
     h("h1", {}, "Why HeadsUp"),
     h("div", { class: "card" },
       h("p", {}, "Many people skip or dread blood tests, shots and check-ups. Not because they do not care about their health, but because the visit itself is the hard part: not knowing what comes next, sudden touch, bright lights and noise, being asked to answer fast, and no easy way to say \"stop\"."),

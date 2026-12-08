@@ -1,6 +1,6 @@
 """E2E test + axe-core accessibility scan + screenshots.
 usage: python e2e/smoke.py BASE_URL SHOTDIR      (serve first: python3 tools/serve.py 8961)"""
-import sys, os, json
+import sys, os, json, re
 from playwright.sync_api import sync_playwright
 
 BASE, OUT = sys.argv[1].rstrip("/") + "/", sys.argv[2]
@@ -17,10 +17,17 @@ def check(c, msg):
 
 
 def axe(pg, label):
+    junk(pg, label)
     pg.evaluate(AXE)  # injected as a test-only script (CSP allows page eval from devtools protocol)
     r = pg.evaluate("""async () => { const r = await axe.run(document, { runOnly: ['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice'] });
         return r.violations.map(v => v.id + ' (' + v.impact + '): ' + v.nodes.slice(0,3).map(n => n.target.join(' ')).join(' | ')); }""")
     check(not r, f"axe {label}: {'clean' if not r else r}")
+
+
+def junk(pg, label):
+    text = pg.evaluate("document.body.innerText")
+    bad = [w for w in ("null", "undefined", "NaN") if re.search(r"(^|\W)" + w + r"(\W|$)", text)] + (["[object"] if "[object" in text else [])
+    check(not bad, f"no stray {bad} text on {label}")
 
 
 def shot(pg, name, full=True):
@@ -95,7 +102,7 @@ with sync_playwright() as p:
         check("step 1 of 6" in pg.text_content(".now-card .lbl"), f"{name}: room starts at step 1")
         pg.click("text=Next step ›")
         check("Show your upper arm" in pg.text_content("#now-h"), f"{name}: next step")
-        axe(pg, f"{name} room"); shot(pg, f"{name}-5-room", full=(name == "phone"))
+        axe(pg, f"{name} room"); shot(pg, f"{name}-5-room", full=False)
         pg.click(".stopbtn"); pg.wait_for_selector(".overlay.stop")
         check(pg.evaluate("document.activeElement.textContent") == "I'm ready to go on", f"{name}: focus moves to resume")
         axe(pg, f"{name} stop overlay"); shot(pg, f"{name}-6-stop", full=False)
@@ -129,6 +136,7 @@ with sync_playwright() as p:
         t3 = pg.text_content(".carecard")
         check("Allergy skin test" in t3 and "Tiny scratches with drops" in t3, f"{name}: own visit and its worrying step on the card")
         pg.click(".langs button:has-text('한국어')")
+        pg.goto(BASE + "#/visit/mri"); pg.wait_for_selector(".step"); junk(pg, f"{name} mri preview")
         pg.goto(BASE + "#/room/mri"); pg.wait_for_selector(".now-card"); pg.click(".stopbtn"); pg.wait_for_selector(".overlay.stop")
         check("멈춰 주세요" in pg.text_content(".overlay"), f"{name}: STOP also shown in the staff language")
         pg.click("text=I'm ready to go on")
@@ -144,11 +152,12 @@ with sync_playwright() as p:
         axe(pg, f"{name} calm+easy+large"); shot(pg, f"{name}-10-easy-calm")
         pg.click("#btn-settings"); pg.check("input[name=dark]"); pg.uncheck("input[name=calm]"); pg.click("dialog .btn.primary")
         pg.goto(BASE + "#/room/ecg"); pg.wait_for_selector(".now-card")
-        axe(pg, f"{name} dark room"); shot(pg, f"{name}-11-dark-room", full=(name == "phone"))
+        axe(pg, f"{name} dark room"); shot(pg, f"{name}-11-dark-room", full=False)
         # the person's own language in the room, STOP always on screen
         pg.click("#btn-settings"); pg.click("label:has(input[name=plang][value='ko'])"); pg.click("dialog .btn.primary")
         pg.goto(BASE + "#/room/blood"); pg.wait_for_selector(".now-card")
         check("팔을 확인" in pg.text_content("#now-h") or "누구인지" in pg.text_content("#now-h"), f"{name}: Korean step title in the room")
+        check("다음 단계" in pg.text_content(".staffbar") and "말 없이 대답하기" in pg.text_content(".me") and "보통" in pg.text_content(".now-card"), f"{name}: room controls in Korean")
         shot(pg, f"{name}-12-room-ko", full=False)
         off = []
         for k in range(7):
@@ -158,6 +167,7 @@ with sync_playwright() as p:
         check(not off, f"{name}: STOP inside the screen at every step at the largest text (off at {off})")
         pg.goto(BASE + "#/room/vaccine"); pg.wait_for_selector(".now-card"); pg.click(".stopbtn"); pg.wait_for_selector(".overlay.stop")
         check("준비됐어요" in pg.text_content(".overlay .btn"), f"{name}: resume button in the person's language")
+        check("다음 단계" not in pg.text_content(".overlay"), f"{name}: overlay sane")
         axe(pg, f"{name} stop overlay korean dark")
         pg.once("dialog", lambda d: d.accept()); pg.click("text=end the visit"); pg.wait_for_selector("#done-h")
         check("ended early by staff" in pg.text_content(".room"), f"{name}: staff can end the visit")

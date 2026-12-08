@@ -64,7 +64,7 @@ export const VISITS = [
         see: "A plaster.", hear: "\"All done.\"", feel: "Light pressure.",
         sec: [10, 30], cope: [] },
       { t: "Wait about 15 minutes", easy: "Wait for 15 minutes",
-        staff: "Asks you to stay nearby for about 15 minutes in case you feel faint or have a reaction.",
+        staff: "Often asks you to stay nearby for about 15 minutes in case you feel faint or have a reaction. This depends on the vaccine and the country.",
         see: "A waiting area.", hear: "Other people and announcements.", feel: "Your arm may feel sore later, often for a day or two.",
         sec: [900, 900], cope: ["quietwait", "headphones"] },
     ],
@@ -198,9 +198,9 @@ export const VISITS = [
         see: "A changing room and a locker.", hear: "Instructions.", feel: "A thin gown.",
         sec: [120, 300], cope: ["privacy", "gender"] },
       { t: "Lie on the table", easy: "Lie down on a narrow bed",
-        staff: "Helps you lie on a narrow padded table, often on your back. A frame called a coil may be placed over the part being scanned, such as a cage around your head. Pads keep you still.",
-        see: "A big machine with a round opening.", hear: "A low hum or pumping from the machine all the time.", feel: "Firm cushions pressing gently against you.",
-        sec: [120, 300], cope: ["warn", "touch", "blanket"] },
+        staff: "If your scan needs a contrast dye, first puts a small soft tube (cannula) into a vein in your arm or hand. Then helps you lie on a narrow padded table, often on your back. A frame called a coil may be placed over the part being scanned, such as a cage around your head. Pads keep you still.",
+        see: "A big machine with a round opening.", hear: "A low hum or pumping from the machine all the time.", feel: "If you need dye: a sharp pinch as the cannula goes in. Then firm cushions pressing gently against you.",
+        sec: [120, 300], cope: ["warn", "touch", "blanket", "count"] },
       { t: "Ear protection and call button", easy: "Earplugs and a squeeze button",
         staff: "Gives you earplugs or headphones, sometimes with music. Puts a squeeze ball in your hand: squeeze it and the scan stops and they talk to you.",
         see: "A small rubber ball on a wire.", hear: "Sound gets quieter with earplugs.", feel: "Earplugs or headphones. The ball in your hand.",
@@ -213,10 +213,10 @@ export const VISITS = [
         staff: "Takes a series of pictures. Each one lasts a few minutes, with short gaps. They tell you through the speaker how long the next one will take.",
         see: "Little changes.", hear: "Very loud knocking, banging, beeping and buzzing. The noise changes from one picture to the next.", feel: "You may feel the table vibrate and get a little warm. It does not hurt. Keeping still is the hard part.",
         sec: [900, 3600], cope: ["headphones", "still", "breaks", "stop"] },
-      { t: "Maybe a dye injection", easy: "Maybe a shot of dye",
-        staff: "Some scans need a contrast dye, given through a small tube in a vein in your arm or hand. They will tell you before.",
-        see: "A small tube taped to your arm.", hear: "\"We are going to give the dye now.\"", feel: "A sharp pinch when the tube goes in. The dye can feel cold.",
-        sec: [0, 120], cope: ["count", "away", "warn"] },
+      { t: "Maybe dye through the tube", easy: "Maybe dye goes in",
+        staff: "If your scan needs dye, it goes in through the cannula that is already in your arm, often part-way through the scan. No new needle. They will tell you before.",
+        see: "The small tube taped to your arm.", hear: "\"We are going to give the dye now.\"", feel: "The dye can feel cold going up your arm. Some people notice a metal taste.",
+        sec: [0, 120], cope: ["warn"] },
       { t: "Slide out", easy: "The bed slides out",
         staff: "Slides the table out, takes off the coil and helps you sit up slowly.",
         see: "The room again.", hear: "\"All done, take your time.\"", feel: "You may feel a bit stiff or dizzy after lying still.",
@@ -393,9 +393,9 @@ export const ACC = [
 ];
 
 export const UI_LANG = {
-  en: { name: "English", card: "Care card", wants: "This person asks you to:", worried: "Steps that worry them most:", visit: "Visit", note: "In their own words (not translated):", made: "Made with HeadsUp. This card is not stored on any server.", signal: "Stop signal:" },
-  es: { name: "Español", card: "Tarjeta de atención", wants: "Esta persona le pide:", worried: "Pasos que más le preocupan:", visit: "Visita", note: "En sus propias palabras (sin traducir):", made: "Hecho con HeadsUp. Nada se guarda en ningún servidor.", signal: "Señal de parar:" },
-  ko: { name: "한국어", card: "배려 카드", wants: "이분이 부탁하는 것:", worried: "가장 걱정하는 단계:", visit: "방문", note: "본인이 쓴 말(번역 안 됨):", made: "HeadsUp으로 만들었어요. 어떤 서버에도 저장되지 않아요.", signal: "멈춤 신호:" },
+  en: { name: "English", card: "Care card", wants: "This person asks you to:", worried: "Steps that worry them most:", visit: "Visit", note: "In their own words (not translated):", made: "Made with HeadsUp. This card is not stored on any server.", signal: "Stop signal:", empty: "This card is empty for now.", prepared: "They prepared for:", seeSteps: "See the steps they read" },
+  es: { name: "Español", card: "Tarjeta de atención", wants: "Esta persona le pide:", worried: "Pasos que más le preocupan:", visit: "Visita", note: "En sus propias palabras (sin traducir):", made: "Hecho con HeadsUp. Nada se guarda en ningún servidor.", signal: "Señal de parar:", empty: "La tarjeta está vacía por ahora.", prepared: "Se ha preparado para:", seeSteps: "Ver los pasos que leyó (en inglés)" },
+  ko: { name: "한국어", card: "배려 카드", wants: "이분이 부탁하는 것:", worried: "가장 걱정하는 단계:", visit: "방문", note: "본인이 쓴 말(번역 안 됨):", made: "HeadsUp으로 만들었어요. 어떤 서버에도 저장되지 않아요.", signal: "멈춤 신호:", empty: "아직 카드에 적은 내용이 없어요.", prepared: "준비한 검사:", seeSteps: "이분이 읽은 단계 보기(영어)" },
 };
 
 export const SIGNALS = {
@@ -411,7 +411,7 @@ export const PAIN_WORDS = ["No pain", "", "Mild", "", "Uncomfortable", "", "Hurt
 export const TITLES_TR = {
   blood: { v: ["Análisis de sangre", "채혈 검사"], s: [["Comprobar el nombre", "이름 확인"], ["Sentarse y mostrar el brazo", "앉아서 팔 걷기"], ["Torniquete", "팔에 고무줄 묶기"], ["Buscar la vena y limpiar", "혈관 찾기와 소독"], ["La aguja", "바늘"], ["Retirar la aguja y presionar", "바늘 빼고 누르기"], ["Descansar y salir", "쉬었다 가기"]] },
   vaccine: { v: ["Vacuna", "예방접종"], s: [["Preguntas de salud", "건강 질문"], ["Mostrar la parte superior del brazo", "윗팔 드러내기"], ["Limpiar la piel", "피부 닦기"], ["La inyección", "주사"], ["Tirita (curita)", "반창고"], ["Esperar unos 15 minutos", "15분쯤 기다리기"]] },
-  mri: { v: ["Resonancia magnética", "MRI 검사"], s: [["Preguntas de seguridad", "안전 질문"], ["Cambiarse y quitar el metal", "옷 갈아입고 금속 빼기"], ["Acostarse en la camilla", "검사대에 눕기"], ["Protección auditiva y timbre", "귀마개와 호출 버튼"], ["Entrar en el tubo", "통 안으로 들어가기"], ["Exploración con mucho ruido", "시끄러운 촬영"], ["Quizá inyección de contraste", "조영제 주사(필요할 때)"], ["Salir del tubo", "밖으로 나오기"]] },
+  mri: { v: ["Resonancia magnética", "MRI 검사"], s: [["Preguntas de seguridad", "안전 질문"], ["Cambiarse y quitar el metal", "옷 갈아입고 금속 빼기"], ["Acostarse en la camilla", "검사대에 눕기"], ["Protección auditiva y timbre", "귀마개와 호출 버튼"], ["Entrar en el tubo", "통 안으로 들어가기"], ["Exploración con mucho ruido", "시끄러운 촬영"], ["Quizá contraste por el tubito", "조영제 넣기(필요할 때)"], ["Salir del tubo", "밖으로 나오기"]] },
   cervical: { v: ["Citología (cribado de cuello uterino)", "자궁경부암 검사"], s: [["Hablar primero", "먼저 이야기하기"], ["Desvestirse de cintura para abajo", "아래 옷 벗기"], ["Acostarse en la camilla", "진료대에 눕기"], ["El espéculo", "질경 넣기"], ["Cepillar el cuello uterino", "자궁경부 솔질"], ["Retirar el espéculo y vestirse", "질경 빼고 옷 입기"]] },
   ecg: { v: ["Electrocardiograma (ECG)", "심전도 검사"], s: [["Quitarse la parte de arriba o bata", "상의 벗기 또는 가운"], ["Acostarse", "눕기"], ["Preparar la piel", "피부 준비"], ["Diez electrodos", "전극 스티커 10개"], ["Quedarse quieto", "가만히 있기"], ["Quitar los electrodos", "스티커 떼기"]] },
   bp: { v: ["Toma de presión arterial", "혈압 측정"], s: [["Sentarse en calma", "조용히 앉아 있기"], ["Poner el manguito", "커프 감기"], ["Presión del manguito", "커프 조이기"], ["Quizá otra vez", "한 번 더 잴 수 있음"], ["Sus cifras", "혈압 수치"]] },
@@ -453,8 +453,8 @@ export const STEP_TR = {
     ko: [["의자가 뒤로 젖혀져요", "의자가 움직여요. 살짝 떨어지는 느낌일 수 있어요."], ["이를 하나씩 봐요", "가볍게 찌르고 긁어요. 잇몸 근처는 조금 따끔할 수 있어요."], ["숫자를 소리 내 불러요", "잇몸 자리마다 살짝 찔러요."], ["이를 닦아 내요", "진동, 긁힘, 입안에 물이 들어와요."], ["까끌한 치약과 도는 솔", "까끌한 치약과 진동. 맛이 강할 수 있어요."], ["헹구고 일어나요", "의자가 올라가요."]],
   },
   mri: {
-    es: [["Preguntas sobre metal", "Nada."], ["Quítate las cosas de metal", "Una bata fina."], ["Túmbate en una camilla estrecha", "Cojines firmes que te sujetan con suavidad."], ["Tapones y un botón para apretar", "Tapones o auriculares. La pera en la mano."], ["La camilla entra en el tubo", "Te mueves despacio. El tubo puede parecer estrecho o cálido."], ["Golpes muy fuertes. Quédate quieto", "La camilla puede vibrar y puedes notar algo de calor. No duele. Lo difícil es estar quieto."], ["Quizá una inyección de contraste", "Un pinchazo al poner el tubito. El contraste puede notarse frío."], ["La camilla sale", "Puedes notar rigidez o mareo tras estar quieto."]],
-    ko: [["금속에 대한 질문", "아무 느낌 없어요."], ["금속을 빼요", "얇은 가운이에요."], ["좁은 침대에 누워요", "단단한 쿠션이 살짝 눌러 고정해요."], ["귀마개와 누르는 공", "귀마개나 헤드폰. 손에 공을 쥐어요."], ["침대가 통 안으로 들어가요", "천천히 움직여요. 통 안이 좁거나 따뜻하게 느껴질 수 있어요."], ["아주 큰 쿵쿵 소리. 가만히", "침대가 떨리고 조금 따뜻할 수 있어요. 아프지 않아요. 가만히 있는 게 어려운 부분이에요."], ["조영제 주사(필요할 때)", "가는 관을 넣을 때 따끔해요. 조영제가 차갑게 느껴질 수 있어요."], ["침대가 밖으로 나와요", "오래 누워 있어서 뻣뻣하거나 어지러울 수 있어요."]],
+    es: [["Preguntas sobre metal", "Nada."], ["Quítate las cosas de metal", "Una bata fina."], ["Túmbate en una camilla estrecha", "Si necesitas contraste: un pinchazo al poner el tubito. Luego cojines firmes que te sujetan con suavidad."], ["Tapones y un botón para apretar", "Tapones o auriculares. La pera en la mano."], ["La camilla entra en el tubo", "Te mueves despacio. El tubo puede parecer estrecho o cálido."], ["Golpes muy fuertes. Quédate quieto", "La camilla puede vibrar y puedes notar algo de calor. No duele. Lo difícil es estar quieto."], ["Quizá contraste por el tubito", "El contraste puede notarse frío al subir por el brazo. No hay otra aguja."], ["La camilla sale", "Puedes notar rigidez o mareo tras estar quieto."]],
+    ko: [["금속에 대한 질문", "아무 느낌 없어요."], ["금속을 빼요", "얇은 가운이에요."], ["좁은 침대에 누워요", "조영제가 필요하면 가는 관을 넣을 때 따끔해요. 그다음 단단한 쿠션이 살짝 눌러 고정해요."], ["귀마개와 누르는 공", "귀마개나 헤드폰. 손에 공을 쥐어요."], ["침대가 통 안으로 들어가요", "천천히 움직여요. 통 안이 좁거나 따뜻하게 느껴질 수 있어요."], ["아주 큰 쿵쿵 소리. 가만히", "침대가 떨리고 조금 따뜻할 수 있어요. 아프지 않아요. 가만히 있는 게 어려운 부분이에요."], ["조영제가 들어가요(필요할 때)", "조영제가 팔을 타고 차갑게 느껴질 수 있어요. 바늘을 새로 찌르지 않아요."], ["침대가 밖으로 나와요", "오래 누워 있어서 뻣뻣하거나 어지러울 수 있어요."]],
   },
   cervical: {
     es: [["Hablas con la enfermera", "Nada."], ["Quítate la ropa de cintura para abajo", "Aire fresco, luego la sábana de papel."], ["Túmbate. Rodillas arriba y separadas", "Una camilla firme. Sentirse expuesta es normal."], ["Entra el espéculo", "Presión y estiramiento. Puede ser incómodo. No debería doler mucho: dilo si duele."], ["Un cepillo suave, unos segundos", "Una sensación de roce o pellizco unos segundos. Algunas personas no notan nada."], ["Sale. Vístete", "Alivio. Un poco de sangrado o cólico después es normal."]],
@@ -464,7 +464,10 @@ export const STEP_TR = {
 
 // Room-screen words for the person, in their own language.
 export const ROOM_TR = {
-  en: { name: "English", now: "Now · step", of: "of", feel: "You feel:", next: "Next:", last: "This is the last step.", stop: "STOP", wait: "Wait a moment", pain: "Pain 0-10", yes: "Yes", no: "No", again: "Say again", ready: "I'm ready to go on", painQ: "How much does it hurt?", voice: "en-US" },
-  es: { name: "Español", now: "Ahora · paso", of: "de", feel: "Sientes:", next: "Después:", last: "Este es el último paso.", stop: "PARA", wait: "Un momento", pain: "Dolor 0-10", yes: "Sí", no: "No", again: "Repite", ready: "Estoy listo/a para seguir", painQ: "¿Cuánto duele?", voice: "es-ES" },
-  ko: { name: "한국어", now: "지금 · 단계", of: "/", feel: "느낌:", next: "다음:", last: "마지막 단계예요.", stop: "멈춰", wait: "잠깐만요", pain: "통증 0-10", yes: "예", no: "아니요", again: "다시 말해 주세요", ready: "준비됐어요, 계속해요", painQ: "얼마나 아파요?", voice: "ko-KR" },
+  en: { name: "English", now: "Now · step", of: "of", feel: "You feel:", next: "Next:", last: "This is the last step.", stop: "STOP", wait: "Wait a moment", pain: "Pain 0-10", yes: "Yes", no: "No", again: "Say again", ready: "I'm ready to go on", painQ: "How much does it hurt?", voice: "en-US",
+    nextBtn: "Next step ›", back: "‹ Back", finish: "Finish ✓", read: "🔊 Read aloud", answer: "Answer without talking", usually: "Usually", longer: "taking longer than usual, that is OK", none: "No pain", worst: "Worst", cancel: "Cancel", done: "All done.", preview: "‹ Preview" },
+  es: { name: "Español", now: "Ahora · paso", of: "de", feel: "Sientes:", next: "Después:", last: "Este es el último paso.", stop: "PARE, por favor", wait: "Un momento", pain: "Dolor 0-10", yes: "Sí", no: "No", again: "Repita, por favor", ready: "Estoy listo/a para seguir", painQ: "¿Cuánto duele?", voice: "es-ES",
+    nextBtn: "Siguiente paso ›", back: "‹ Atrás", finish: "Terminar ✓", read: "🔊 Leer en voz alta", answer: "Responder sin hablar", usually: "Suele durar", longer: "tarda más de lo normal, no pasa nada", none: "Sin dolor", worst: "El peor", cancel: "Cancelar", done: "Terminado.", preview: "‹ Repaso" },
+  ko: { name: "한국어", now: "지금 · 단계", of: "/", feel: "느낌:", next: "다음:", last: "마지막 단계예요.", stop: "멈춰 주세요", wait: "잠깐만요", pain: "통증 0-10", yes: "예", no: "아니요", again: "다시 말해 주세요", ready: "준비됐어요, 계속해요", painQ: "얼마나 아파요?", voice: "ko-KR",
+    nextBtn: "다음 단계 ›", back: "‹ 이전", finish: "끝내기 ✓", read: "🔊 소리 내어 읽기", answer: "말 없이 대답하기", usually: "보통", longer: "평소보다 길어요, 괜찮아요", none: "안 아파요", worst: "가장 아파요", cancel: "취소", done: "다 끝났어요.", preview: "‹ 미리보기" },
 };
