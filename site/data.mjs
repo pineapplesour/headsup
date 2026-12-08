@@ -86,7 +86,7 @@ export const VISITS = [
         see: "Wipes, maybe a small razor.", hear: "\"Is it OK if I shave a small patch here?\"", feel: "Cool wipes. A light scrape if shaving.",
         sec: [30, 90], cope: ["warn", "touch"] },
       { t: "Ten stickers", easy: "Ten cold stickers",
-        staff: "Puts 10 sticky pads on you: 6 on the chest and 1 on each arm and leg, then clips a wire to each one.",
+        staff: "For a standard 12-lead ECG, puts 10 sticky pads on you: 6 on the chest and 1 on each arm and leg, then clips a wire to each one. Some clinics use fewer.",
         see: "Round white stickers and coloured wires.", hear: "Small clicks of the clips.", feel: "Cold, sticky pads. A light tug from the wires.",
         sec: [60, 120], cope: ["warn", "touch"] },
       { t: "Lie still", easy: "Stay still and breathe",
@@ -275,7 +275,7 @@ export const COPING = {
   quietwait: { t: "Ask to wait somewhere quiet", acc: "s_wait" },
   headphones: { t: "Wear headphones or earplugs", acc: "s_noise" },
   privacy: { t: "Ask for a gown or a cover sheet", acc: "p_privacy" },
-  gender: { t: "You can ask for a staff member of a certain gender", acc: "p_privacy" },
+  gender: { t: "You can ask for a staff member of a certain gender", acc: "p_gender" },
   light: { t: "Ask to dim the light or wear sunglasses", acc: "s_light" },
   touch: { t: "Tell them if light touch feels worse than firm touch", acc: "s_touch" },
   still: { t: "Staying still is the hard part. It is short", acc: null },
@@ -386,11 +386,17 @@ export const ACC = [
     en: "My support person may stay with me.",
     es: "Mi persona de apoyo puede quedarse conmigo.",
     ko: "보호자(도우미)가 함께 있게 해 주세요." },
-  { id: "p_privacy", g: "care", me: "Cover me / staff of my gender if possible",
-    en: "Please give me a gown or cover sheet, and a staff member of my preferred gender if possible.",
-    es: "Deme una bata o sábana, y si es posible, personal del género que prefiero.",
-    ko: "가운이나 가림천을 주시고, 가능하면 원하는 성별의 직원이 해 주세요." },
+  { id: "p_privacy", g: "care", me: "Keep me covered as much as possible",
+    en: "Please keep me covered as much as possible (gown or cover sheet).",
+    es: "Manténgame cubierto/a todo lo posible (bata o sábana).",
+    ko: "가운이나 가림천으로 최대한 가려 주세요." },
 ];
+
+// added later: kept at the end so existing share codes keep their meaning
+ACC.push({ id: "p_gender", g: "care", me: "Staff of my gender if possible",
+  en: "I would prefer a staff member of my gender if possible.",
+  es: "Si es posible, prefiero personal de mi mismo género.",
+  ko: "가능하면 저와 같은 성별의 직원이 해 주시면 좋겠어요." });
 
 export const UI_LANG = {
   en: { name: "English", card: "Care card", wants: "This person asks you to:", worried: "Steps that worry them most:", visit: "Visit", note: "In their own words (not translated):", made: "Made with HeadsUp. This card is not stored on any server.", signal: "Stop signal:", empty: "This card is empty for now.", prepared: "They prepared for:", seeSteps: "See the steps they read" },
@@ -464,10 +470,10 @@ export const STEP_TR = {
 
 // Room-screen words for the person, in their own language.
 export const ROOM_TR = {
-  en: { name: "English", now: "Now · step", of: "of", feel: "You feel:", next: "Next:", last: "This is the last step.", stop: "STOP", wait: "Wait a moment", pain: "Pain 0-10", yes: "Yes", no: "No", again: "Say again", ready: "I'm ready to go on", painQ: "How much does it hurt?", voice: "en-US",
+  en: { name: "English", now: "Now · step", of: "of", feel: "You feel:", next: "Next:", last: "This is the last step.", stop: "STOP", wait: "Wait a moment", waitShort: "Wait", pain: "Pain 0-10", yes: "Yes", no: "No", again: "Say again", ready: "I'm ready to go on", painQ: "How much does it hurt?", voice: "en-US",
     nextBtn: "Next step ›", back: "‹ Back", finish: "Finish ✓", read: "🔊 Read aloud", answer: "Answer without talking", usually: "Usually", longer: "taking longer than usual, that is OK", none: "No pain", worst: "Worst", cancel: "Cancel", done: "All done.", preview: "‹ Preview" },
-  es: { name: "Español", now: "Ahora · paso", of: "de", feel: "Sientes:", next: "Después:", last: "Este es el último paso.", stop: "PARE, por favor", wait: "Un momento", pain: "Dolor 0-10", yes: "Sí", no: "No", again: "Repita, por favor", ready: "Estoy listo/a para seguir", painQ: "¿Cuánto duele?", voice: "es-ES",
+  es: { name: "Español", now: "Ahora · paso", of: "de", feel: "Sientes:", next: "Después:", last: "Este es el último paso.", stop: "PARE, por favor", wait: "Un momento", waitShort: "Espera", pain: "Dolor 0-10", yes: "Sí", no: "No", again: "Repita, por favor", ready: "Estoy listo/a para seguir", painQ: "¿Cuánto duele?", voice: "es-ES",
     nextBtn: "Siguiente paso ›", back: "‹ Atrás", finish: "Terminar ✓", read: "🔊 Leer en voz alta", answer: "Responder sin hablar", usually: "Suele durar", longer: "tarda más de lo normal, no pasa nada", none: "Sin dolor", worst: "El peor", cancel: "Cancelar", done: "Terminado.", preview: "‹ Repaso" },
-  ko: { name: "한국어", now: "지금 · 단계", of: "/", feel: "느낌:", next: "다음:", last: "마지막 단계예요.", stop: "멈춰 주세요", wait: "잠깐만요", pain: "통증 0-10", yes: "예", no: "아니요", again: "다시 말해 주세요", ready: "준비됐어요, 계속해요", painQ: "얼마나 아파요?", voice: "ko-KR",
+  ko: { name: "한국어", now: "지금 · 단계", of: "/", feel: "느낌:", next: "다음:", last: "마지막 단계예요.", stop: "멈춰 주세요", wait: "잠깐만요", waitShort: "잠깐", pain: "통증 0-10", yes: "예", no: "아니요", again: "다시 말해 주세요", ready: "준비됐어요, 계속해요", painQ: "얼마나 아파요?", voice: "ko-KR",
     nextBtn: "다음 단계 ›", back: "‹ 이전", finish: "끝내기 ✓", read: "🔊 소리 내어 읽기", answer: "말 없이 대답하기", usually: "보통", longer: "평소보다 길어요, 괜찮아요", none: "안 아파요", worst: "가장 아파요", cancel: "취소", done: "다 끝났어요.", preview: "‹ 미리보기" },
 };

@@ -189,9 +189,9 @@ export function sessionSummary(s, visit) {
   const pains = s.log.filter(e => e.type === "pain");
   const stops = s.log.filter(e => e.type === "stop").length;
   const waits = s.log.filter(e => e.type === "wait").length;
-  const mins = Math.max(0, Math.round((s.log[s.log.length - 1].at - s.startedAt) / 60000));
+  const mins = Math.max(0, Math.floor((s.log[s.log.length - 1].at - s.startedAt) / 60000));
   const worst = pains.reduce((m, e) => (e.value > (m?.value ?? -1) ? e : m), null);
-  const lines = [`${visit.title}: ${s.ended ? `ended early by staff at step ${s.i + 1} of ${s.n}` : s.done ? "finished" : `stopped at step ${s.i + 1} of ${s.n}`} after about ${mins} min.`];
+  const lines = [`${visit.title}: ${s.ended ? `ended early by staff at step ${s.i + 1} of ${s.n}` : s.done ? "finished" : `stopped at step ${s.i + 1} of ${s.n}`} ${mins < 1 ? "in under a minute" : `after about ${mins} min`}.`];
   lines.push(stops ? `You asked to stop ${stops} time${stops > 1 ? "s" : ""}.` : "You did not need to stop.");
   if (waits) lines.push(`You asked for a moment ${waits} time${waits > 1 ? "s" : ""}.`);
   if (worst) lines.push(`Highest pain: ${worst.value} out of 10, at "${visit.steps[worst.step].t}".`);

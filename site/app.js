@@ -304,8 +304,8 @@ function room(id) {
     if (s === prev) return;
     draw();
     if (a.type === "next" || a.type === "back") { const t = stepIn(v, s.i, pl, prefs.easy); say(s.done ? "All steps done." : `${R.now} ${s.i + 1} ${R.of} ${s.n}: ${t.title}. ${t.feel}`); }
-    if (a.type === "stop") showOverlay("stop");
-    if (a.type === "wait") showOverlay("wait");
+    if (a.type === "stop") { showOverlay("stop"); say("Stopped. Staff have been asked to pause."); }
+    if (a.type === "wait") { showOverlay("wait"); say("Waiting. Staff have been asked to pause."); }
     if (a.type === "resume") { closeOverlay(); say("Going on."); focusStop(); }
     if (a.type === "end") { closeOverlay(); root.querySelector("#done-h")?.focus(); }
     if (a.type === "pain") showOverlay("say", `${a.value} / 10`, both(R.pain.replace(" 0-10", ""), "Pain") + (PAIN_WORDS[a.value] ? ` · ${PAIN_WORDS[a.value]}` : ""));
@@ -385,7 +385,7 @@ function room(id) {
         h("p", { class: "small muted" }, "Staff: STOP and Wait pause the steps until the person presses \"I'm ready\". Esc also means STOP.")));
     if (!dock.firstChild) dock.append(h("div", { class: "row big" },
       h("button", { class: "btn stopbtn", type: "button", lang: pl, onclick: () => doAct({ type: "stop" }), "aria-keyshortcuts": "Escape" }, "✋ " + R.stop),
-      h("button", { class: "btn waitbtn", type: "button", lang: pl, onclick: () => doAct({ type: "wait" }) }, "⏸ " + R.wait)));
+      h("button", { class: "btn waitbtn", type: "button", lang: pl, "aria-label": R.wait, onclick: () => doAct({ type: "wait" }) }, "⏸ ", h("span", { class: "long" }, R.wait), h("span", { class: "short", "aria-hidden": "true" }, R.waitShort))));
     updateBar();
   }
   draw();
